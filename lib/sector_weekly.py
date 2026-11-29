@@ -36,58 +36,39 @@ OUTSIDE_IN_SECTORS = frozenset({
     "機械", "電気機器", "輸送用機器", "精密機器", "海運業", "空運業",
 })
 
-OUTSIDE_IN_WORKFLOW = """この業種は海外需給の影響が大きいグローバル業種です。日本企業名や国内ニュースから検索を始めず、必ず次の順序でoutside-in調査を行ってください。
-1. 世界の価格・需給・在庫・設備投資・政策・規制を横断探索する
-2. 海外大手企業の決算、CAPEX、生産計画、稼働率、受注、値上げ、顧客認定を確認する
-3. 今週変化した重要ドライバー候補を抽出する
-4. 日本企業名が書かれていない海外材料も含め、日本上場企業のどの事業へ波及するかmappingする
-5. 数量、単価、稼働率、感応度等から売上・営業利益への影響を可能な範囲で定量化する
-6. 会社計画・市場予想・株価への織り込みを評価する
-7. 仮説が崩れる反証を確認する"""
-
-MINING_NONFERROUS_PLAYBOOK = """【鉱業・非鉄金属プレイブック】
-毎週、金・銀・銅だけで終わらず、原油、天然ガス、LNG、一般炭、原料炭、ウラン、鉄鉱石、銅、金、銀、亜鉛、鉛、アルミ、ニッケル、錫、リチウム、コバルト、マンガン、モリブデン、バナジウム、レアアース、アンチモン、タングステン、ガリウム、ゲルマニウム、チタン、タンタル、ニオブ、プラチナ・パラジウム等のPGM、その他日本上場企業に利益感応度があるマイナー金属をスクリーニングしてください。
-日本企業へのmappingへ進む前に、少なくとも次の5群を別々の検索queryで確認してください。(1) エネルギー・バルク、(2) LME等のベースメタル、(3) リチウム・コバルト・マンガン等の電池金属、(4) レアアース・アンチモン・タングステン・ガリウム・ゲルマニウム・チタン・タンタル・ニオブ等の重要/マイナー金属、(5) 金銀・PGM。各群について、採用材料がなくても確認元と「重要変動なし」または不採用理由をmissed_candidatesへ残してください。5群の検索証跡がない状態で調査完了としてはいけません。
-さらに、ExxonMobil・Chevron・Shell・QatarEnergy等の海外エネルギー大手と、BHP・Rio Tinto・Vale・Glencore・Freeport-McMoRan・Anglo American・Kazatomprom等の海外鉱山大手から、今週の決算、CAPEX、生産計画、稼働率または供給障害を確認してください。採用材料がない場合も、確認した企業群と不採用理由をmissed_candidatesへ残し、確認した一次資料をsourcesへ含めてください。
-候補の目安は5営業日で概ね±8%以上、20営業日で概ね±15%以上、取引所在庫・現物プレミアム・TC/RC・加工賃の急変、鉱山/製錬所の停止・事故・ストライキ、輸出規制・関税・国家備蓄・制裁、海外大手の生産/CAPEX計画変更です。閾値は機械的な除外条件ではなく、値動きが小さくても日本企業の利益感応度が大きければ採用してください。"""
-
-SEMICONDUCTOR_PLAYBOOK = """【半導体・電気機器・精密機器・機械プレイブック】
-少なくとも次を分けて海外動向を確認してください。
-- メモリ: Samsung Electronics、SK hynix、Micron等
-- Foundry: TSMC、Samsung、Intel、UMC、GlobalFoundries、SMIC等
-- 製造装置: ASML、Applied Materials、Lam Research、KLA等
-- 後工程・テスト: ASE、Amkor、PTI等
-- パッケージ基板: 台湾・韓国の主要基板メーカー
-- 光通信: Broadcom、Marvell、Semtech、Coherent、Lumentum等
-- 受動部品: Samsung Electro-Mechanics、Yageo等
-- AIサーバー・ネットワーク: NVIDIA、AMD、主要ODM・スイッチ企業
-- HDD、NAND、データセンター電源・冷却・送電設備
-メモリはSamsung Electronics、SK hynix、Micronをそれぞれ個別に検索し、3社すべてについて対象期間内の一次資料または「確認したが採用材料なし」という不採用理由をmissed_candidatesへ残してください。会社名を列挙しただけで確認済みとしてはいけません。他の各サブセクターも、採用しない場合は確認先と不採用理由をmissed_candidatesへ残してください。
-CAPEX変更は投資される工程・装置、日本企業の受注までの時間差、売上・営業利益感応度、会社計画への包含まで追ってください。「NVIDIAの売上増なので日本の半導体株にプラス」のような粗い結論は禁止します。"""
-
-STEEL_PLAYBOOK = """【鉄鋼プレイブック】
-高炉、電炉、特殊鋼、ステンレス、鉄鉱石、原料炭、鉄スクラップ、中国鋼材輸出、HRC等の地域別鋼材価格、メタルスプレッドを分離して分析してください。"""
-
-SHIPPING_PLAYBOOK = """【海運プレイブック】
-VLCC・原油タンカー、Product tanker、Dry bulk、Container、LNG船、LPG船、自動車船を別市場として分析してください。一つの運賃指数だけで海運全体を判断してはいけません。"""
-
-
 def sector_research_context(code: int) -> str:
-    """Return mandatory research routing and sector playbooks for one TSE sector."""
+    """Render one sector's advisory guide into the existing single-agent prompt."""
     name = sector_name(code)
-    sections: list[str] = []
-    if name in OUTSIDE_IN_SECTORS:
-        sections.append(OUTSIDE_IN_WORKFLOW)
-    if name in {"鉱業", "非鉄金属"}:
-        sections.append(MINING_NONFERROUS_PLAYBOOK)
-    if name in {"機械", "電気機器", "精密機器"}:
-        sections.append(SEMICONDUCTOR_PLAYBOOK)
-    if name == "鉄鋼":
-        sections.append(STEEL_PLAYBOOK)
-    if name == "海運業":
-        sections.append(SHIPPING_PLAYBOOK)
-    if not sections:
-        return "この業種は共通調査手順を適用してください。海外材料が日本企業の利益に強く効く場合は国内の小規模材料より優先してください。"
+    path = Path(__file__).resolve().parents[1] / "config" / "sector_research_routes.json"
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    routes = [row for row in catalog["routes"] if row["sector_code"] == code]
+    if len(routes) != 1 or routes[0]["sector_name"] != name:
+        raise SectorValidationError("research guide does not match the fixed TSE mapping")
+    route = routes[0]
+    sections = [
+        "以下は探索の偏りを防ぐ参考ガイドです。全企業・全URL・全指標の週次確認、確認表の作成、全項目を埋める完了判定は求めません。主要分野を幅広く探索し、対象週の重要な変化へ追加調査を配分してください。",
+        "主な分野と着眼点:\n" + "\n".join(
+            f"- {row['name']}: {row['focus']}" for row in route["subsectors"]
+        ),
+    ]
+    for role, label in (
+        ("peer", "海外同業の入口"),
+        ("customer_or_end_market", "顧客・最終市場の入口"),
+        ("supplier_or_input", "供給企業・投入財の入口"),
+        ("ecosystem", "関連市場・周辺企業の入口"),
+    ):
+        names = [row["name"] for row in route["entities"] if row["role"] == role]
+        if names:
+            sections.append(label + ": " + "、".join(names))
+    sections.extend([
+        "これらは取引関係の確定リストではありません。採用時に日本企業の事業との対応を確認してください。",
+        "統計・政策・専門媒体等の入口（全件巡回は不要）:\n" + "\n".join(
+            f"- {row['name']}: {row['url']}" for row in route["sources"]
+        ),
+        "業種横断の着眼点（その週の新情報から検証する仮説）:\n" + "\n".join(
+            f"- {value}" for value in route["spillover_paths"]
+        ),
+    ])
     return "\n\n".join(sections)
 
 
@@ -190,9 +171,10 @@ def validate_full_report_length(value: Any) -> None:
         )
 
 
-def _string_list(value: Any, field: str, minimum: int, maximum: int, item_max: int = 1000) -> list[str]:
-    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
-        raise SectorValidationError(f"{field} must be an array with {minimum}..{maximum} items")
+def _string_list(value: Any, field: str, minimum: int, maximum: int | None, item_max: int = 1000) -> list[str]:
+    if not isinstance(value, list) or len(value) < minimum or (maximum is not None and len(value) > maximum):
+        upper = str(maximum) if maximum is not None else "unbounded"
+        raise SectorValidationError(f"{field} must be an array with {minimum}..{upper} items")
     return [_text(item, f"{field}[]", item_max) for item in value]
 
 
@@ -218,8 +200,15 @@ _LEGACY_REPORT_LABELS = ("Estimate", "Hypothesis")
 def _material_sections(markdown: str) -> tuple[list[re.Match[str]], list[str]]:
     """Return numbered material headings and bodies shared by both validators."""
     matches = list(_MATERIAL_HEADING_RE.finditer(markdown))
-    if not 3 <= len(matches) <= 5:
-        raise SectorValidationError("full_report_md must contain 3..5 sections headed '### 材料N: title'")
+    if len(re.findall(r"(?m)^###[ \t]+材料", markdown)) != len(matches):
+        raise SectorValidationError("material headings must use '### 材料N: title'")
+    no_material = re.search(r"(?m)^## 重要材料なし[ \t]*\n(?:[ \t]*\n)*(?=\S)", markdown)
+    if not matches:
+        if not no_material or markdown[no_material.end():].startswith("#"):
+            raise SectorValidationError("zero materials requires an explicit '## 重要材料なし' explanation")
+        return [], []
+    if re.search(r"(?m)^## 重要材料なし[ \t]*$", markdown):
+        raise SectorValidationError("no-material statement conflicts with numbered materials")
     numbers = [int(match.group(1)) for match in matches]
     if numbers != list(range(1, len(matches) + 1)):
         raise SectorValidationError("material headings must be consecutively numbered from 1")
@@ -254,6 +243,8 @@ def _has_current_label_paragraph(body: str, label: str) -> bool:
 def validate_recovery_report_markdown(markdown: str) -> None:
     """Validate stored/recovery payloads with Japanese and legacy label aliases."""
     _matches, bodies = _material_sections(markdown)
+    if not bodies:
+        return
     for index, body in enumerate(bodies):
         missing = [
             current
@@ -275,6 +266,8 @@ def validate_recovery_report_markdown(markdown: str) -> None:
 def validate_new_report_markdown(markdown: str) -> None:
     """Validate the reader-facing Japanese prose contract for a new stage."""
     _matches, bodies = _material_sections(markdown)
+    if not bodies:
+        return
     for index, body in enumerate(bodies):
         missing = [label for label in _CURRENT_MATERIAL_LABELS if not _has_current_label_paragraph(body, label)]
         if missing:
@@ -326,7 +319,7 @@ def validate_report(
         raise SectorValidationError("importance must be A+, A, B, or C")
     if direction not in DIRECTIONS:
         raise SectorValidationError("direction must be positive, negative, mixed, or neutral")
-    bullets = _string_list(payload.get("summary_bullets"), "summary_bullets", 3, 5, 240)
+    bullets = _string_list(payload.get("summary_bullets"), "summary_bullets", 1, None, 240)
     validate_full_report_length(payload.get("full_report_md"))
     full_report = _text(
         payload.get("full_report_md"), "full_report_md", FULL_REPORT_MAX_CHARS, 200,

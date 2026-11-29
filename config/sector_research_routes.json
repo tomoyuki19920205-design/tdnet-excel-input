@@ -1,0 +1,4731 @@
+{
+  "schema_version": "sector_research_guide_v1",
+  "usage": "探索の偏りを防ぐ参考ガイド。全項目の週次確認・台帳・完了ゲートには使用しない。",
+  "routes": [
+    {
+      "sector_code": 1,
+      "sector_name": "水産・農林業",
+      "subsectors": [
+        {
+          "name": "漁業・養殖",
+          "focus": "漁獲枠 魚種別価格 疾病 海水温"
+        },
+        {
+          "name": "水産加工",
+          "focus": "原魚調達 歩留まり 冷凍在庫"
+        },
+        {
+          "name": "種苗・農業",
+          "focus": "作付面積 種子需要 肥料 飼料"
+        },
+        {
+          "name": "畜産・林業関連",
+          "focus": "飼料コスト 木材価格 輸出規制"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Mowi",
+          "role": "peer"
+        },
+        {
+          "name": "SalMar",
+          "role": "peer"
+        },
+        {
+          "name": "Bakkafrost",
+          "role": "peer"
+        },
+        {
+          "name": "Sysco",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "海産物外食チェーン",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Cargill",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Skretting",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "飼料穀物供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "FAO GLOBEFISH / food price index",
+          "url": "https://www.fao.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USDA WASDE / FAS / NASS",
+          "url": "https://www.usda.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "NOAA Fisheries",
+          "url": "https://www.fisheries.noaa.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "農林水産省・水産庁",
+          "url": "https://www.maff.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "SeafoodSource",
+          "url": "https://www.seafoodsource.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "大日本水産会",
+          "url": "https://suisankai.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "飼料穀物高→養殖原価→水産企業利益率",
+        "海水温・疾病→供給量→魚価と加工採算",
+        "輸入規制→販路変更→在庫評価"
+      ]
+    },
+    {
+      "sector_code": 2,
+      "sector_name": "鉱業",
+      "subsectors": [
+        {
+          "name": "石油・天然ガス",
+          "focus": "上流CAPEX 生産量 埋蔵量 LNG"
+        },
+        {
+          "name": "石炭・鉄鉱石",
+          "focus": "輸出 生産停止 在庫 一般炭 原料炭"
+        },
+        {
+          "name": "ベースメタル",
+          "focus": "銅 亜鉛 鉛 アルミ 錫 ニッケル TC/RC"
+        },
+        {
+          "name": "電池金属",
+          "focus": "リチウム コバルト マンガン"
+        },
+        {
+          "name": "重要鉱物",
+          "focus": "レアアース アンチモン タングステン ガリウム ゲルマニウム チタン タンタル ニオブ モリブデン バナジウム"
+        },
+        {
+          "name": "貴金属・ウラン",
+          "focus": "金 銀 PGM ウラン プラチナ パラジウム"
+        }
+      ],
+      "entities": [
+        {
+          "name": "BHP",
+          "role": "peer"
+        },
+        {
+          "name": "Rio Tinto",
+          "role": "peer"
+        },
+        {
+          "name": "Vale",
+          "role": "peer"
+        },
+        {
+          "name": "Glencore",
+          "role": "peer"
+        },
+        {
+          "name": "Freeport-McMoRan",
+          "role": "peer"
+        },
+        {
+          "name": "Cameco",
+          "role": "peer"
+        },
+        {
+          "name": "Kazatomprom",
+          "role": "peer"
+        },
+        {
+          "name": "中国製鉄所",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "海外電力",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "電池メーカー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Caterpillar",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Komatsu海外地域",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "SLB",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "ExxonMobil",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Chevron",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Shell",
+          "role": "ecosystem"
+        },
+        {
+          "name": "QatarEnergy",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Anglo American",
+          "role": "ecosystem"
+        }
+      ],
+      "sources": [
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "OPEC Monthly Oil Market Report",
+          "url": "https://www.opec.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "London Metal Exchange",
+          "url": "https://www.lme.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "Shanghai Futures Exchange",
+          "url": "https://www.shfe.com.cn/eng/",
+          "kind": "prices"
+        },
+        {
+          "name": "International Copper Study Group",
+          "url": "https://icsg.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "International Aluminium Institute",
+          "url": "https://international-aluminium.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "中国国家発展改革委員会",
+          "url": "https://en.ndrc.gov.cn/",
+          "kind": "policy"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "Argus public market news",
+          "url": "https://www.argusmedia.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Fastmarkets public commodity news",
+          "url": "https://www.fastmarkets.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本鉱業協会",
+          "url": "https://www.kogyo-kyokai.gr.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "中国鉄鋼減産→鉄鉱石・原料炭需要→権益利益",
+        "鉱山停止→金属価格とTC/RC→日本資源・製錬利益",
+        "電池化学系変更→金属需要構成"
+      ]
+    },
+    {
+      "sector_code": 3,
+      "sector_name": "建設業",
+      "subsectors": [
+        {
+          "name": "国内土木",
+          "focus": "公共予算 受注 人手不足"
+        },
+        {
+          "name": "建築・住宅",
+          "focus": "着工床面積 賃金 資材費"
+        },
+        {
+          "name": "データセンター・工場",
+          "focus": "投資計画 建設工程 電源接続"
+        },
+        {
+          "name": "プラント・海外工事",
+          "focus": "大型案件 採算 契約条件"
+        },
+        {
+          "name": "設備工事",
+          "focus": "電力 空調 省エネ改修"
+        }
+      ],
+      "entities": [
+        {
+          "name": "VINCI",
+          "role": "peer"
+        },
+        {
+          "name": "ACS",
+          "role": "peer"
+        },
+        {
+          "name": "Bouygues",
+          "role": "peer"
+        },
+        {
+          "name": "Fluor",
+          "role": "peer"
+        },
+        {
+          "name": "Microsoft",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Alphabet",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Meta",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "TSMC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Holcim",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Saint-Gobain",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Caterpillar",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Eurostat industry / construction / services",
+          "url": "https://ec.europa.eu/eurostat/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US BLS PPI / CPI / employment",
+          "url": "https://www.bls.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "European Commission policy / competition",
+          "url": "https://commission.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Engineering News-Record public coverage",
+          "url": "https://www.enr.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Construction Europe",
+          "url": "https://www.construction-europe.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本建設業連合会",
+          "url": "https://www.nikkenren.com/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "ハイパースケーラーCAPEX→建設発注→受注残・施工利益",
+        "鋼材・セメント高→契約価格転嫁→採算",
+        "補助金・系統接続制限→工期と売上計上"
+      ]
+    },
+    {
+      "sector_code": 4,
+      "sector_name": "食料品",
+      "subsectors": [
+        {
+          "name": "加工食品・冷凍",
+          "focus": "販売数量 値上げ 原料"
+        },
+        {
+          "name": "飲料・酒類",
+          "focus": "地域需要 販促 酒税"
+        },
+        {
+          "name": "乳製品・畜産",
+          "focus": "生乳 飼料 食肉相場"
+        },
+        {
+          "name": "油脂・製粉・糖",
+          "focus": "穀物 油糧種子 砂糖 精製マージン"
+        },
+        {
+          "name": "菓子・調味料",
+          "focus": "カカオ コーヒー 甘味料"
+        },
+        {
+          "name": "たばこ",
+          "focus": "数量 加熱式 規制"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Nestle",
+          "role": "peer"
+        },
+        {
+          "name": "Danone",
+          "role": "peer"
+        },
+        {
+          "name": "Mondelez",
+          "role": "peer"
+        },
+        {
+          "name": "AB InBev",
+          "role": "peer"
+        },
+        {
+          "name": "Philip Morris",
+          "role": "peer"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Costco",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "McDonald’s",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Cargill",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Bunge",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Barry Callebaut",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "FAO GLOBEFISH / food price index",
+          "url": "https://www.fao.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USDA WASDE / FAS / NASS",
+          "url": "https://www.usda.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "World Bank commodity price data",
+          "url": "https://www.worldbank.org/en/research/commodity-markets",
+          "kind": "prices"
+        },
+        {
+          "name": "農林水産省・水産庁",
+          "url": "https://www.maff.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US FDA approvals / safety / regulation",
+          "url": "https://www.fda.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "FoodNavigator",
+          "url": "https://www.foodnavigator.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "食品産業センター",
+          "url": "https://www.shokusan.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "カカオ・穀物価格→調達コストと価格改定→粗利益",
+        "消費者節約→PB・外食需要移動",
+        "輸入規制・関税→原料と販売地域構成"
+      ]
+    },
+    {
+      "sector_code": 5,
+      "sector_name": "繊維製品",
+      "subsectors": [
+        {
+          "name": "衣料繊維",
+          "focus": "綿花 糸 織物 在庫"
+        },
+        {
+          "name": "合成繊維",
+          "focus": "原料モノマー 稼働率"
+        },
+        {
+          "name": "炭素繊維・複合材",
+          "focus": "航空機 風車 認定"
+        },
+        {
+          "name": "産業資材・不織布",
+          "focus": "自動車 衛生 医療"
+        },
+        {
+          "name": "アパレル",
+          "focus": "販売数量 値引き 返品"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Lenzing",
+          "role": "peer"
+        },
+        {
+          "name": "Hyosung",
+          "role": "peer"
+        },
+        {
+          "name": "Indorama Ventures",
+          "role": "peer"
+        },
+        {
+          "name": "Inditex",
+          "role": "peer"
+        },
+        {
+          "name": "Nike",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Adidas",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Boeing",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Airbus",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "BASF",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Huntsman",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "綿花生産地",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Textile Exchange market reporting",
+          "url": "https://textileexchange.org/",
+          "kind": "association"
+        },
+        {
+          "name": "Fibre2Fashion public market news",
+          "url": "https://www.fibre2fashion.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "USDA WASDE / FAS / NASS",
+          "url": "https://www.usda.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "日本化学繊維協会",
+          "url": "https://www.jcfa.gr.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "航空機増産→炭素繊維認定・出荷→稼働率",
+        "綿花・化学原料→糸価格→スプレッド",
+        "在庫過剰→値引き・発注減→繊維需要"
+      ]
+    },
+    {
+      "sector_code": 6,
+      "sector_name": "パルプ・紙",
+      "subsectors": [
+        {
+          "name": "パルプ",
+          "focus": "広葉樹 針葉樹 市況 生産停止"
+        },
+        {
+          "name": "印刷・情報用紙",
+          "focus": "需要減 設備転換"
+        },
+        {
+          "name": "板紙・段ボール",
+          "focus": "EC 輸出 製造業需要"
+        },
+        {
+          "name": "衛生用紙",
+          "focus": "価格改定 パルプ原価"
+        },
+        {
+          "name": "機能紙・包装",
+          "focus": "脱プラ バリア材"
+        }
+      ],
+      "entities": [
+        {
+          "name": "UPM",
+          "role": "peer"
+        },
+        {
+          "name": "Stora Enso",
+          "role": "peer"
+        },
+        {
+          "name": "Suzano",
+          "role": "peer"
+        },
+        {
+          "name": "International Paper",
+          "role": "peer"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Unilever",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Kimberly-Clark",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Valmet",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Andritz",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "木材供給地",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "日本製紙連合会",
+          "url": "https://www.jpa.gr.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Cepi European paper industry",
+          "url": "https://www.cepi.org/",
+          "kind": "association"
+        },
+        {
+          "name": "UNECE forests / timber market",
+          "url": "https://unece.org/forests",
+          "kind": "statistics"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Fastmarkets forest products",
+          "url": "https://www.fastmarkets.com/forest-products/",
+          "kind": "specialist"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        }
+      ],
+      "spillover_paths": [
+        "パルプ供給増→パルプ価格→紙原価と権益採算",
+        "脱プラ規制→紙包装需要→設備転換",
+        "EC荷量→段ボール需要"
+      ]
+    },
+    {
+      "sector_code": 7,
+      "sector_name": "化学",
+      "subsectors": [
+        {
+          "name": "石化基礎",
+          "focus": "エチレン ナフサ 稼働率 スプレッド"
+        },
+        {
+          "name": "機能樹脂・フィルム",
+          "focus": "包装 自動車 電子"
+        },
+        {
+          "name": "電子材料",
+          "focus": "半導体工程 レジスト 高純度薬品"
+        },
+        {
+          "name": "電池材料",
+          "focus": "正負極 電解液 セパレータ"
+        },
+        {
+          "name": "肥料・農薬",
+          "focus": "作付 穀物 天候"
+        },
+        {
+          "name": "日用品・化粧品",
+          "focus": "地域需要 単価 在庫"
+        },
+        {
+          "name": "産業ガス",
+          "focus": "長期契約 半導体 新設"
+        }
+      ],
+      "entities": [
+        {
+          "name": "BASF",
+          "role": "peer"
+        },
+        {
+          "name": "Dow",
+          "role": "peer"
+        },
+        {
+          "name": "LyondellBasell",
+          "role": "peer"
+        },
+        {
+          "name": "Linde",
+          "role": "peer"
+        },
+        {
+          "name": "LG Chem",
+          "role": "peer"
+        },
+        {
+          "name": "Syngenta",
+          "role": "peer"
+        },
+        {
+          "name": "TSMC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Samsung",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "CATL",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Saudi Aramco",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "ExxonMobil",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "リチウム生産企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "ICIS public petrochemical market news",
+          "url": "https://www.icis.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Chemical Week public coverage",
+          "url": "https://www.chemweek.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "S&P Global commodity insights public releases",
+          "url": "https://www.spglobal.com/commodityinsights/",
+          "kind": "specialist"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "USDA WASDE / FAS / NASS",
+          "url": "https://www.usda.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本化学工業協会",
+          "url": "https://www.nikkakyo.org/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "ナフサ下落→石化製品価格・在庫評価→スプレッド",
+        "半導体投資→工程別材料需要",
+        "EV化学系変更→材料採用と減損"
+      ]
+    },
+    {
+      "sector_code": 8,
+      "sector_name": "医薬品",
+      "subsectors": [
+        {
+          "name": "大型医薬品",
+          "focus": "地域別処方 薬価 特許"
+        },
+        {
+          "name": "バイオ・創薬",
+          "focus": "治験 主要評価項目 導出"
+        },
+        {
+          "name": "後発・バイオシミラー",
+          "focus": "承認 供給 薬価"
+        },
+        {
+          "name": "ワクチン",
+          "focus": "公的調達 接種勧告"
+        },
+        {
+          "name": "CDMO・原薬",
+          "focus": "稼働率 受注 能力"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Pfizer",
+          "role": "peer"
+        },
+        {
+          "name": "Merck",
+          "role": "peer"
+        },
+        {
+          "name": "Roche",
+          "role": "peer"
+        },
+        {
+          "name": "Novartis",
+          "role": "peer"
+        },
+        {
+          "name": "Eli Lilly",
+          "role": "peer"
+        },
+        {
+          "name": "Novo Nordisk",
+          "role": "peer"
+        },
+        {
+          "name": "病院・保険者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "米国PBM",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "各国公的医療制度",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Lonza",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "WuXi Biologics",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Thermo Fisher",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "US FDA approvals / safety / regulation",
+          "url": "https://www.fda.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "European Medicines Agency",
+          "url": "https://www.ema.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "医薬品医療機器総合機構",
+          "url": "https://www.pmda.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "厚生労働省 薬価・医療・雇用",
+          "url": "https://www.mhlw.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "ClinicalTrials.gov",
+          "url": "https://clinicaltrials.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Fierce Biotech / Pharma",
+          "url": "https://www.fiercebiotech.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "日本製薬工業協会",
+          "url": "https://www.jpma.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "競合試験成功→市場分割と販売見通し",
+        "薬価制度→地域別利益率",
+        "生産制約・CDMO増設→供給とロイヤルティ"
+      ]
+    },
+    {
+      "sector_code": 9,
+      "sector_name": "石油・石炭製品",
+      "subsectors": [
+        {
+          "name": "石油精製",
+          "focus": "精製マージン 在庫 稼働率"
+        },
+        {
+          "name": "燃料販売",
+          "focus": "ガソリン 軽油 ジェット需要"
+        },
+        {
+          "name": "潤滑油",
+          "focus": "基油価格 販売構成"
+        },
+        {
+          "name": "石炭加工・炭素材",
+          "focus": "コークス ニードルコークス"
+        },
+        {
+          "name": "低炭素燃料",
+          "focus": "SAF 水素 バイオ原料"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ExxonMobil",
+          "role": "peer"
+        },
+        {
+          "name": "Chevron",
+          "role": "peer"
+        },
+        {
+          "name": "Shell",
+          "role": "peer"
+        },
+        {
+          "name": "Valero",
+          "role": "peer"
+        },
+        {
+          "name": "Marathon Petroleum",
+          "role": "peer"
+        },
+        {
+          "name": "航空会社",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "海運会社",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "化学メーカー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Saudi Aramco",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "OPEC生産国",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "油脂供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "OPEC Monthly Oil Market Report",
+          "url": "https://www.opec.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "S&P Global commodity insights public releases",
+          "url": "https://www.spglobal.com/commodityinsights/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Argus public market news",
+          "url": "https://www.argusmedia.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "資源エネルギー庁",
+          "url": "https://www.enecho.meti.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "石油連盟",
+          "url": "https://www.paj.gr.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "原油変動→製品転嫁・在庫評価→精製損益",
+        "航空回復→ジェット需要→マージン",
+        "SAF義務→設備投資と原料競争"
+      ]
+    },
+    {
+      "sector_code": 10,
+      "sector_name": "ゴム製品",
+      "subsectors": [
+        {
+          "name": "乗用車タイヤ",
+          "focus": "新車 補修 地域販売"
+        },
+        {
+          "name": "トラック・バスタイヤ",
+          "focus": "物流 稼働 再生"
+        },
+        {
+          "name": "建機・鉱山タイヤ",
+          "focus": "大型機 稼働時間"
+        },
+        {
+          "name": "工業用ゴム",
+          "focus": "ホース ベルト シール"
+        },
+        {
+          "name": "スポーツ・その他ゴム",
+          "focus": "商品構成 原料"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Michelin",
+          "role": "peer"
+        },
+        {
+          "name": "Continental",
+          "role": "peer"
+        },
+        {
+          "name": "Goodyear",
+          "role": "peer"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "General Motors",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Caterpillar",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "天然ゴム産地",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "BASF",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "合成ゴム供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "International Rubber Study Group",
+          "url": "https://www.rubberstudy.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Association of Natural Rubber Producing Countries",
+          "url": "https://www.anrpc.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本自動車タイヤ協会",
+          "url": "https://www.jatma.or.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "OICA automobile production",
+          "url": "https://www.oica.net/",
+          "kind": "statistics"
+        },
+        {
+          "name": "ACEA vehicle registrations",
+          "url": "https://www.acea.auto/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CME energy / agricultural / metals futures",
+          "url": "https://www.cmegroup.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "Automotive News public coverage",
+          "url": "https://www.autonews.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "天然ゴム高→転嫁時差→利益率",
+        "鉱山CAPEX→大型タイヤ補修需要",
+        "EV重量・走行距離→摩耗と高付加価値化"
+      ]
+    },
+    {
+      "sector_code": 11,
+      "sector_name": "ガラス・土石製品",
+      "subsectors": [
+        {
+          "name": "建築ガラス",
+          "focus": "着工 高機能ガラス"
+        },
+        {
+          "name": "電子ガラス",
+          "focus": "ディスプレイ 基板 板厚"
+        },
+        {
+          "name": "セメント",
+          "focus": "出荷 エネルギー 排出規制"
+        },
+        {
+          "name": "セラミックス",
+          "focus": "半導体部材 車載部材"
+        },
+        {
+          "name": "断熱・石材",
+          "focus": "省エネ改修 住宅"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Saint-Gobain",
+          "role": "peer"
+        },
+        {
+          "name": "Holcim",
+          "role": "peer"
+        },
+        {
+          "name": "Corning",
+          "role": "peer"
+        },
+        {
+          "name": "Owens Corning",
+          "role": "peer"
+        },
+        {
+          "name": "Samsung Display",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "LG Display",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "海外住宅企業",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "燃料供給企業",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "ソーダ灰供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "TrendForce public research summaries / press center",
+          "url": "https://www.trendforce.com/presscenter/",
+          "kind": "specialist"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "中国国家発展改革委員会",
+          "url": "https://en.ndrc.gov.cn/",
+          "kind": "policy"
+        },
+        {
+          "name": "Construction Europe",
+          "url": "https://www.construction-europe.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "セメント協会",
+          "url": "https://www.jcassoc.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "住宅着工→ガラス・セメント数量",
+        "燃料高→焼成コスト→価格転嫁",
+        "ディスプレイ世代交代→電子ガラス投資"
+      ]
+    },
+    {
+      "sector_code": 12,
+      "sector_name": "鉄鋼",
+      "subsectors": [
+        {
+          "name": "高炉・薄板",
+          "focus": "粗鋼 稼働率 HRC"
+        },
+        {
+          "name": "電炉・建材",
+          "focus": "鉄スクラップ 電力 建築"
+        },
+        {
+          "name": "特殊鋼",
+          "focus": "自動車 航空 工具"
+        },
+        {
+          "name": "ステンレス",
+          "focus": "ニッケル 合金サーチャージ"
+        },
+        {
+          "name": "厚板・鋼管",
+          "focus": "造船 エネルギー"
+        },
+        {
+          "name": "原料",
+          "focus": "鉄鉱石 原料炭 コークス"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ArcelorMittal",
+          "role": "peer"
+        },
+        {
+          "name": "Nucor",
+          "role": "peer"
+        },
+        {
+          "name": "POSCO",
+          "role": "peer"
+        },
+        {
+          "name": "Steel Dynamics",
+          "role": "peer"
+        },
+        {
+          "name": "Baowu",
+          "role": "peer"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Hyundai",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "HD Hyundai",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "石油開発企業",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "BHP",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Rio Tinto",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Vale",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "worldsteel production / short range outlook",
+          "url": "https://worldsteel.org/data/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本鉄鋼連盟",
+          "url": "https://www.jisf.or.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "OECD steel / shipbuilding / economic outlook",
+          "url": "https://www.oecd.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "中国国家統計局",
+          "url": "https://www.stats.gov.cn/english/",
+          "kind": "statistics"
+        },
+        {
+          "name": "中国国家発展改革委員会",
+          "url": "https://en.ndrc.gov.cn/",
+          "kind": "policy"
+        },
+        {
+          "name": "London Metal Exchange",
+          "url": "https://www.lme.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "Shanghai Futures Exchange",
+          "url": "https://www.shfe.com.cn/eng/",
+          "kind": "prices"
+        },
+        {
+          "name": "Fastmarkets public commodity news",
+          "url": "https://www.fastmarkets.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Japan Metal Bulletin / 日刊産業新聞",
+          "url": "https://www.japanmetal.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        }
+      ],
+      "spillover_paths": [
+        "中国減産→鋼材価格と鉱石・原料炭→メタルスプレッド",
+        "関税→輸出迂回と国内価格",
+        "造船受注→厚板需要"
+      ]
+    },
+    {
+      "sector_code": 13,
+      "sector_name": "非鉄金属",
+      "subsectors": [
+        {
+          "name": "銅・製錬",
+          "focus": "鉱山供給 TC/RC 在庫 供給側エネルギー・バルク（原油 天然ガス LNG 一般炭 原料炭 鉄鉱石）"
+        },
+        {
+          "name": "アルミ",
+          "focus": "電力 地金 圧延"
+        },
+        {
+          "name": "亜鉛・鉛・ニッケル",
+          "focus": "精鉱 電池 ステンレス"
+        },
+        {
+          "name": "電線・光ファイバー",
+          "focus": "送電 データセンター 通信"
+        },
+        {
+          "name": "電子材料",
+          "focus": "伸銅 半導体基板"
+        },
+        {
+          "name": "レアメタル・貴金属",
+          "focus": "電池金属 重要鉱物 PGM リチウム コバルト マンガン モリブデン バナジウム レアアース アンチモン タングステン ガリウム ゲルマニウム チタン タンタル ニオブ 錫 金 銀 プラチナ パラジウム ウラン"
+        },
+        {
+          "name": "リサイクル",
+          "focus": "スクラップ回収 製錬歩留まり"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Freeport-McMoRan",
+          "role": "peer"
+        },
+        {
+          "name": "Alcoa",
+          "role": "peer"
+        },
+        {
+          "name": "Norsk Hydro",
+          "role": "peer"
+        },
+        {
+          "name": "Prysmian",
+          "role": "peer"
+        },
+        {
+          "name": "Nexans",
+          "role": "peer"
+        },
+        {
+          "name": "Glencore",
+          "role": "peer"
+        },
+        {
+          "name": "Microsoft",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "TSMC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "送配電事業者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "CATL",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "BHP",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Rio Tinto",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Vale",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "ExxonMobil",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Chevron",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Shell",
+          "role": "ecosystem"
+        },
+        {
+          "name": "QatarEnergy",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Anglo American",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Kazatomprom",
+          "role": "ecosystem"
+        }
+      ],
+      "sources": [
+        {
+          "name": "London Metal Exchange",
+          "url": "https://www.lme.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "Shanghai Futures Exchange",
+          "url": "https://www.shfe.com.cn/eng/",
+          "kind": "prices"
+        },
+        {
+          "name": "International Copper Study Group",
+          "url": "https://icsg.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "International Aluminium Institute",
+          "url": "https://international-aluminium.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "Fastmarkets public commodity news",
+          "url": "https://www.fastmarkets.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本鉱業協会",
+          "url": "https://www.kogyo-kyokai.gr.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "日本電線工業会",
+          "url": "https://www.jcma2.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "銅鉱石不足→TC/RC低下→製錬採算",
+        "AI・送電投資→光・電力ケーブル受注",
+        "中国輸出規制→重要金属調達"
+      ]
+    },
+    {
+      "sector_code": 14,
+      "sector_name": "金属製品",
+      "subsectors": [
+        {
+          "name": "建築金物・サッシ",
+          "focus": "着工 省エネ改修"
+        },
+        {
+          "name": "容器・缶",
+          "focus": "飲料 食品 軽量化"
+        },
+        {
+          "name": "工具・ねじ・ばね",
+          "focus": "工業生産 自動車"
+        },
+        {
+          "name": "暖房・住宅設備",
+          "focus": "住宅更新 エネルギー"
+        },
+        {
+          "name": "構造材・橋梁",
+          "focus": "公共投資 鋼材費"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Assa Abloy",
+          "role": "peer"
+        },
+        {
+          "name": "Allegion",
+          "role": "peer"
+        },
+        {
+          "name": "Ball",
+          "role": "peer"
+        },
+        {
+          "name": "AptarGroup",
+          "role": "peer"
+        },
+        {
+          "name": "Stanley Black & Decker",
+          "role": "peer"
+        },
+        {
+          "name": "Coca-Cola",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "PepsiCo",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "海外住宅企業",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "自動車OEM",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "ArcelorMittal",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Alcoa",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "樹脂メーカー",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "London Metal Exchange",
+          "url": "https://www.lme.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "Packaging Europe",
+          "url": "https://packagingeurope.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本サッシ協会",
+          "url": "https://www.jsma.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "飲料販売→缶数量→アルミ転嫁",
+        "住宅省エネ規制→高機能サッシ・断熱",
+        "自動車生産→精密金属部品"
+      ]
+    },
+    {
+      "sector_code": 15,
+      "sector_name": "機械",
+      "subsectors": [
+        {
+          "name": "工作機械",
+          "focus": "受注 BB 受注残 中国設備投資"
+        },
+        {
+          "name": "FA・ロボット",
+          "focus": "稼働率 在庫 自動車"
+        },
+        {
+          "name": "建機・農機",
+          "focus": "販売台数 レンタル 農産物"
+        },
+        {
+          "name": "半導体装置",
+          "focus": "前工程 後工程 投資延期 メモリ Foundry 製造装置 後工程・テスト パッケージ基板（台湾・韓国） 光通信 受動部品 AIサーバー・ネットワーク（ODM・スイッチ） HDD NAND データセンター電源・冷却・送電"
+        },
+        {
+          "name": "産業機械",
+          "focus": "空調 圧縮機 物流機器"
+        },
+        {
+          "name": "プラント・電力",
+          "focus": "タービン 発電 水素"
+        },
+        {
+          "name": "舶用・重機",
+          "focus": "造船 防衛"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Caterpillar",
+          "role": "peer"
+        },
+        {
+          "name": "Deere",
+          "role": "peer"
+        },
+        {
+          "name": "Siemens",
+          "role": "peer"
+        },
+        {
+          "name": "Rockwell Automation",
+          "role": "peer"
+        },
+        {
+          "name": "ASML",
+          "role": "peer"
+        },
+        {
+          "name": "Applied Materials",
+          "role": "peer"
+        },
+        {
+          "name": "Lam Research",
+          "role": "peer"
+        },
+        {
+          "name": "TSMC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Samsung",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "SK hynix",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Micron",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "NVIDIA",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "電機・軸受・鋼材供給企業",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Samsung Electronics",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Intel",
+          "role": "ecosystem"
+        },
+        {
+          "name": "UMC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "GlobalFoundries",
+          "role": "ecosystem"
+        },
+        {
+          "name": "SMIC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "KLA",
+          "role": "ecosystem"
+        },
+        {
+          "name": "ASE",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Amkor",
+          "role": "ecosystem"
+        },
+        {
+          "name": "PTI",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Broadcom",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Marvell",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Semtech",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Coherent",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Lumentum",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Samsung Electro-Mechanics",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Yageo",
+          "role": "ecosystem"
+        },
+        {
+          "name": "AMD",
+          "role": "ecosystem"
+        }
+      ],
+      "sources": [
+        {
+          "name": "日本工作機械工業会",
+          "url": "https://www.jmtba.or.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "SEMI equipment / fab / capacity releases",
+          "url": "https://www.semi.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "World Semiconductor Trade Statistics",
+          "url": "https://www.wsts.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "中国国家統計局",
+          "url": "https://www.stats.gov.cn/english/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "Engineering News-Record public coverage",
+          "url": "https://www.enr.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "顧客CAPEX工程変更→装置受注→検収時期",
+        "自動車生産調整→工作機械・FA",
+        "電源需要→タービン納期と受注残"
+      ]
+    },
+    {
+      "sector_code": 16,
+      "sector_name": "電気機器",
+      "subsectors": [
+        {
+          "name": "メモリ",
+          "focus": "DRAM NAND HBM 品種別価格"
+        },
+        {
+          "name": "ロジック・foundry",
+          "focus": "先端/成熟 投資 稼働率"
+        },
+        {
+          "name": "装置・検査",
+          "focus": "工程別CAPEX 後工程"
+        },
+        {
+          "name": "電子部品",
+          "focus": "受動部品 在庫 BB パッケージ基板（台湾・韓国）"
+        },
+        {
+          "name": "光通信・ネットワーク",
+          "focus": "帯域 transceiver 認定 AIサーバー・ネットワーク（ODM・スイッチ）"
+        },
+        {
+          "name": "電力・冷却",
+          "focus": "データセンター系統UPS"
+        },
+        {
+          "name": "民生・家電",
+          "focus": "数量 値引き 原価"
+        },
+        {
+          "name": "電池",
+          "focus": "セル価格 車載 定置"
+        },
+        {
+          "name": "HDD・記憶装置",
+          "focus": "nearline容量 NAND代替"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Samsung Electronics",
+          "role": "peer"
+        },
+        {
+          "name": "SK hynix",
+          "role": "peer"
+        },
+        {
+          "name": "Micron",
+          "role": "peer"
+        },
+        {
+          "name": "TSMC",
+          "role": "peer"
+        },
+        {
+          "name": "ASML",
+          "role": "peer"
+        },
+        {
+          "name": "ASE",
+          "role": "peer"
+        },
+        {
+          "name": "Yageo",
+          "role": "peer"
+        },
+        {
+          "name": "Coherent",
+          "role": "peer"
+        },
+        {
+          "name": "Lumentum",
+          "role": "peer"
+        },
+        {
+          "name": "Microsoft",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Alphabet",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Meta",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Apple",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "NVIDIA",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Broadcom",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Marvell",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "LG Energy Solution",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Intel",
+          "role": "ecosystem"
+        },
+        {
+          "name": "UMC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "GlobalFoundries",
+          "role": "ecosystem"
+        },
+        {
+          "name": "SMIC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Applied Materials",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Lam Research",
+          "role": "ecosystem"
+        },
+        {
+          "name": "KLA",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Amkor",
+          "role": "ecosystem"
+        },
+        {
+          "name": "PTI",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Semtech",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Samsung Electro-Mechanics",
+          "role": "ecosystem"
+        },
+        {
+          "name": "AMD",
+          "role": "ecosystem"
+        }
+      ],
+      "sources": [
+        {
+          "name": "World Semiconductor Trade Statistics",
+          "url": "https://www.wsts.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "SEMI equipment / fab / capacity releases",
+          "url": "https://www.semi.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "電子情報技術産業協会",
+          "url": "https://www.jeita.or.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "TrendForce public research summaries / press center",
+          "url": "https://www.trendforce.com/presscenter/",
+          "kind": "specialist"
+        },
+        {
+          "name": "IDC public market releases",
+          "url": "https://www.idc.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Counterpoint public research",
+          "url": "https://counterpointresearch.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Light Reading",
+          "url": "https://www.lightreading.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "ハイパースケーラーCAPEX→半導体・光・電力設備",
+        "メモリ価格→端末BOM→需要弾性",
+        "AIサーバー構成→受動部品・基板"
+      ]
+    },
+    {
+      "sector_code": 17,
+      "sector_name": "輸送用機器",
+      "subsectors": [
+        {
+          "name": "乗用車",
+          "focus": "地域販売 在庫 インセンティブ"
+        },
+        {
+          "name": "商用車",
+          "focus": "物流 設備更新"
+        },
+        {
+          "name": "部品",
+          "focus": "電動化 採用単価 稼働率"
+        },
+        {
+          "name": "二輪",
+          "focus": "新興国 金融"
+        },
+        {
+          "name": "航空宇宙",
+          "focus": "受注 生産 認証 納入遅延"
+        },
+        {
+          "name": "造船",
+          "focus": "船種別受注 船価 舶用"
+        },
+        {
+          "name": "鉄道車両",
+          "focus": "公共投資 入札"
+        }
+      ],
+      "entities": [
+        {
+          "name": "General Motors",
+          "role": "peer"
+        },
+        {
+          "name": "Ford",
+          "role": "peer"
+        },
+        {
+          "name": "Volkswagen",
+          "role": "peer"
+        },
+        {
+          "name": "Stellantis",
+          "role": "peer"
+        },
+        {
+          "name": "Hyundai",
+          "role": "peer"
+        },
+        {
+          "name": "BYD",
+          "role": "peer"
+        },
+        {
+          "name": "Boeing",
+          "role": "peer"
+        },
+        {
+          "name": "Airbus",
+          "role": "peer"
+        },
+        {
+          "name": "海外ディーラー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "航空会社",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Maersk",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "鉄道事業者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "CATL",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Bosch",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "ArcelorMittal",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "OICA automobile production",
+          "url": "https://www.oica.net/",
+          "kind": "statistics"
+        },
+        {
+          "name": "ACEA vehicle registrations",
+          "url": "https://www.acea.auto/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本自動車工業会",
+          "url": "https://www.jama.or.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IATA air passenger / cargo data",
+          "url": "https://www.iata.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "OECD steel / shipbuilding / economic outlook",
+          "url": "https://www.oecd.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Automotive News public coverage",
+          "url": "https://www.autonews.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "FlightGlobal",
+          "url": "https://www.flightglobal.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "海外OEM減産→部品・鋼材・工作機械",
+        "EV補助金変更→販売構成→電池需要",
+        "航空機納入制約→部品売上と補修"
+      ]
+    },
+    {
+      "sector_code": 18,
+      "sector_name": "精密機器",
+      "subsectors": [
+        {
+          "name": "医療機器",
+          "focus": "施術件数 消耗品 償還"
+        },
+        {
+          "name": "検査・分析",
+          "focus": "研究予算 バイオ 設備"
+        },
+        {
+          "name": "計測・光学",
+          "focus": "半導体検査 精度 先端工程"
+        },
+        {
+          "name": "時計・小型精密",
+          "focus": "消費 地域在庫"
+        },
+        {
+          "name": "半導体関連",
+          "focus": "後工程 装置 認定 メモリ Foundry 製造装置 後工程・テスト パッケージ基板（台湾・韓国） 光通信 受動部品 AIサーバー・ネットワーク（ODM・スイッチ） HDD NAND データセンター電源・冷却・送電"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Medtronic",
+          "role": "peer"
+        },
+        {
+          "name": "Abbott",
+          "role": "peer"
+        },
+        {
+          "name": "Danaher",
+          "role": "peer"
+        },
+        {
+          "name": "Thermo Fisher",
+          "role": "peer"
+        },
+        {
+          "name": "Agilent",
+          "role": "peer"
+        },
+        {
+          "name": "KLA",
+          "role": "peer"
+        },
+        {
+          "name": "TSMC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Samsung",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "SK hynix",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Micron",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "病院・研究機関",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "レーザー・センサー・光学部材供給企業",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Samsung Electronics",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Intel",
+          "role": "ecosystem"
+        },
+        {
+          "name": "UMC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "GlobalFoundries",
+          "role": "ecosystem"
+        },
+        {
+          "name": "SMIC",
+          "role": "ecosystem"
+        },
+        {
+          "name": "ASML",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Applied Materials",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Lam Research",
+          "role": "ecosystem"
+        },
+        {
+          "name": "ASE",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Amkor",
+          "role": "ecosystem"
+        },
+        {
+          "name": "PTI",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Broadcom",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Marvell",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Semtech",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Coherent",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Lumentum",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Samsung Electro-Mechanics",
+          "role": "ecosystem"
+        },
+        {
+          "name": "Yageo",
+          "role": "ecosystem"
+        },
+        {
+          "name": "NVIDIA",
+          "role": "ecosystem"
+        },
+        {
+          "name": "AMD",
+          "role": "ecosystem"
+        }
+      ],
+      "sources": [
+        {
+          "name": "SEMI equipment / fab / capacity releases",
+          "url": "https://www.semi.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "World Semiconductor Trade Statistics",
+          "url": "https://www.wsts.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US FDA approvals / safety / regulation",
+          "url": "https://www.fda.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "European Medicines Agency",
+          "url": "https://www.ema.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "厚生労働省 薬価・医療・雇用",
+          "url": "https://www.mhlw.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "医薬品医療機器総合機構",
+          "url": "https://www.pmda.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "TrendForce public research summaries / press center",
+          "url": "https://www.trendforce.com/presscenter/",
+          "kind": "specialist"
+        },
+        {
+          "name": "MedTech Dive",
+          "url": "https://www.medtechdive.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "US Bureau of Industry and Security",
+          "url": "https://www.bis.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "日本医療機器産業連合会",
+          "url": "https://www.jfmda.gr.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "半導体先端化→計測・検査需要",
+        "医療償還変更→施術量→消耗品",
+        "研究予算→分析機器受注"
+      ]
+    },
+    {
+      "sector_code": 19,
+      "sector_name": "その他製品",
+      "subsectors": [
+        {
+          "name": "ゲーム",
+          "focus": "本体BOM ソフト装着率 地域実売 在庫"
+        },
+        {
+          "name": "玩具",
+          "focus": "収集型玩具 小売実売 出荷 再注文"
+        },
+        {
+          "name": "印刷・IP",
+          "focus": "商業印刷 グッズ ライセンス デジタル化"
+        },
+        {
+          "name": "電子部材",
+          "focus": "OLED フォトマスク メタルマスク スマートフォン"
+        },
+        {
+          "name": "包装",
+          "focus": "軟包装 バリア材 回収 再生樹脂"
+        },
+        {
+          "name": "スポーツ用品",
+          "focus": "地域実売 ホールセール受注 素材"
+        },
+        {
+          "name": "美容機器",
+          "focus": "美容家電 卸在庫 消耗品 海外需要"
+        },
+        {
+          "name": "木材・建材",
+          "focus": "木質ボード 住宅着工 接着剤 原料"
+        },
+        {
+          "name": "家具",
+          "focus": "オフィス稼働 改修 住宅 単価"
+        },
+        {
+          "name": "文具",
+          "focus": "筆記具 教育需要 デジタル化"
+        },
+        {
+          "name": "楽器",
+          "focus": "小売在庫 学校需要 電子楽器 部材"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Mattel",
+          "role": "peer"
+        },
+        {
+          "name": "Hasbro",
+          "role": "peer"
+        },
+        {
+          "name": "Spin Master",
+          "role": "peer"
+        },
+        {
+          "name": "Nike",
+          "role": "peer"
+        },
+        {
+          "name": "Adidas",
+          "role": "peer"
+        },
+        {
+          "name": "Acushnet",
+          "role": "peer"
+        },
+        {
+          "name": "SharkNinja",
+          "role": "peer"
+        },
+        {
+          "name": "Heidelberg",
+          "role": "peer"
+        },
+        {
+          "name": "West Fraser",
+          "role": "peer"
+        },
+        {
+          "name": "MillerKnoll",
+          "role": "peer"
+        },
+        {
+          "name": "BIC",
+          "role": "peer"
+        },
+        {
+          "name": "Fender",
+          "role": "peer"
+        },
+        {
+          "name": "Apple",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Samsung Electronics",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Samsung Display",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "LG Display",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "BOE",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Home Depot",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Micron",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "SK hynix",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Samsung Electronics",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Amcor",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "BASF",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Circana public market insights",
+          "url": "https://www.circana.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "The Toy Association",
+          "url": "https://www.toyassociation.org/",
+          "kind": "association"
+        },
+        {
+          "name": "日本玩具協会",
+          "url": "https://www.toys.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "TrendForce public research summaries / press center",
+          "url": "https://www.trendforce.com/presscenter/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Counterpoint public research",
+          "url": "https://counterpointresearch.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "IDC public market releases",
+          "url": "https://www.idc.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "UNECE forests / timber market",
+          "url": "https://unece.org/forests",
+          "kind": "statistics"
+        },
+        {
+          "name": "BIFMA furniture industry",
+          "url": "https://www.bifma.org/",
+          "kind": "association"
+        },
+        {
+          "name": "NAMM musical products industry news",
+          "url": "https://www.namm.org/",
+          "kind": "association"
+        },
+        {
+          "name": "FESPA print industry news",
+          "url": "https://www.fespa.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Printweek",
+          "url": "https://www.printweek.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Packaging Europe",
+          "url": "https://packagingeurope.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "SGI Europe",
+          "url": "https://www.sgieurope.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "CosmeticsDesign",
+          "url": "https://www.cosmeticsdesign.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Furniture Today",
+          "url": "https://www.furnituretoday.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Music Trades",
+          "url": "https://www.musictrades.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "US Consumer Product Safety Commission",
+          "url": "https://www.cpsc.gov/",
+          "kind": "policy"
+        }
+      ],
+      "spillover_paths": [
+        "メモリ品種別価格→端末価格・数量→OLED投資・需要→日本の電子部材",
+        "部品価格→ゲーム機BOM→在庫・契約更改→利益率",
+        "IP消費→玩具・印刷・グッズ需要",
+        "米国住宅・オフィス需要→木質ボード・家具受注",
+        "樹脂・環境規制→包装仕様変更と設備投資"
+      ]
+    },
+    {
+      "sector_code": 20,
+      "sector_name": "電気・ガス業",
+      "subsectors": [
+        {
+          "name": "発電",
+          "focus": "燃料 調達 原発 再エネ"
+        },
+        {
+          "name": "送配電",
+          "focus": "系統接続 設備更新"
+        },
+        {
+          "name": "都市ガス・LNG",
+          "focus": "契約 スポット 需要"
+        },
+        {
+          "name": "電力小売",
+          "focus": "卸価格 料金制度"
+        },
+        {
+          "name": "蓄電・需給調整",
+          "focus": "容量市場 調整力"
+        }
+      ],
+      "entities": [
+        {
+          "name": "NextEra Energy",
+          "role": "peer"
+        },
+        {
+          "name": "Duke Energy",
+          "role": "peer"
+        },
+        {
+          "name": "RWE",
+          "role": "peer"
+        },
+        {
+          "name": "Iberdrola",
+          "role": "peer"
+        },
+        {
+          "name": "Enel",
+          "role": "peer"
+        },
+        {
+          "name": "Cheniere",
+          "role": "peer"
+        },
+        {
+          "name": "Microsoft",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "半導体工場",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "工業需要家",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "GE Vernova",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Siemens Energy",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "LNG生産者",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "資源エネルギー庁",
+          "url": "https://www.enecho.meti.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "原子力規制委員会",
+          "url": "https://www.nra.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "US FERC energy infrastructure",
+          "url": "https://www.ferc.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Utility Dive",
+          "url": "https://www.utilitydive.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "電気事業連合会",
+          "url": "https://www.fepc.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "AI電力需要→系統設備・供給契約→設備投資回収",
+        "LNG変動→燃調の時差→損益",
+        "原発再稼働→燃料代替"
+      ]
+    },
+    {
+      "sector_code": 21,
+      "sector_name": "陸運業",
+      "subsectors": [
+        {
+          "name": "鉄道旅客",
+          "focus": "輸送人員 運賃 観光"
+        },
+        {
+          "name": "鉄道貨物",
+          "focus": "品目別荷動き"
+        },
+        {
+          "name": "トラック・宅配",
+          "focus": "荷量 単価 ドライバー"
+        },
+        {
+          "name": "バス・交通",
+          "focus": "運賃 燃料 観光"
+        },
+        {
+          "name": "物流施設連携",
+          "focus": "保管・配送効率"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Union Pacific",
+          "role": "peer"
+        },
+        {
+          "name": "UPS",
+          "role": "peer"
+        },
+        {
+          "name": "FedEx",
+          "role": "peer"
+        },
+        {
+          "name": "Deutsche Bahn",
+          "role": "peer"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "自動車・小売メーカー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Daimler Truck",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Volvo",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "燃料供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Association of American Railroads",
+          "url": "https://www.aar.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本政府観光局 訪日外客統計",
+          "url": "https://www.jnto.go.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "厚生労働省 薬価・医療・雇用",
+          "url": "https://www.mhlw.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "The Loadstar logistics coverage",
+          "url": "https://theloadstar.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "全日本トラック協会",
+          "url": "https://jta.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "原油安→燃料費→サーチャージ時差",
+        "訪日回復→鉄道・バス数量",
+        "EC荷量→単価・人件費吸収"
+      ]
+    },
+    {
+      "sector_code": 22,
+      "sector_name": "海運業",
+      "subsectors": [
+        {
+          "name": "原油タンカー",
+          "focus": "VLCC航路 船腹 稼働"
+        },
+        {
+          "name": "石油製品船",
+          "focus": "精製地と消費地"
+        },
+        {
+          "name": "ドライバルク",
+          "focus": "鉄鉱石 石炭 穀物"
+        },
+        {
+          "name": "コンテナ",
+          "focus": "航路別運賃 荷量 新造船"
+        },
+        {
+          "name": "LNG・LPG船",
+          "focus": "液化能力 長期契約 LNGとLPGは別市場として確認"
+        },
+        {
+          "name": "自動車船",
+          "focus": "輸出台数 船腹"
+        },
+        {
+          "name": "港湾・地政学",
+          "focus": "迂回 制裁 混雑"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Maersk",
+          "role": "peer"
+        },
+        {
+          "name": "Hapag-Lloyd",
+          "role": "peer"
+        },
+        {
+          "name": "COSCO Shipping",
+          "role": "peer"
+        },
+        {
+          "name": "Frontline",
+          "role": "peer"
+        },
+        {
+          "name": "Star Bulk",
+          "role": "peer"
+        },
+        {
+          "name": "Golar LNG",
+          "role": "peer"
+        },
+        {
+          "name": "Wallenius Wilhelmsen",
+          "role": "peer"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "自動車OEM",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "中国製鉄所",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "LNG輸入者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "HD Hyundai",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "造船所",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "燃料供給企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Baltic Exchange public market information",
+          "url": "https://www.balticexchange.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "Drewry public shipping research",
+          "url": "https://www.drewry.co.uk/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Freightos public freight indices",
+          "url": "https://www.freightos.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "Clarksons public shipping research",
+          "url": "https://www.clarksons.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "worldsteel production / short range outlook",
+          "url": "https://worldsteel.org/data/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IMO maritime regulation",
+          "url": "https://www.imo.org/",
+          "kind": "policy"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "The Loadstar logistics coverage",
+          "url": "https://theloadstar.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本船主協会",
+          "url": "https://www.jsanet.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "中国鉄鋼減産→原料輸送トンマイル",
+        "航路迂回→船腹吸収→運賃",
+        "新造船供給→契約更改→利益"
+      ]
+    },
+    {
+      "sector_code": 23,
+      "sector_name": "空運業",
+      "subsectors": [
+        {
+          "name": "旅客国内",
+          "focus": "需要 運賃 供給"
+        },
+        {
+          "name": "旅客国際",
+          "focus": "路線別RPK ASK 運賃"
+        },
+        {
+          "name": "貨物",
+          "focus": "半導体 EC 運賃"
+        },
+        {
+          "name": "機材・整備",
+          "focus": "納入 運航停止"
+        },
+        {
+          "name": "燃料・環境",
+          "focus": "ジェット SAF 排出"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Delta Air Lines",
+          "role": "peer"
+        },
+        {
+          "name": "United Airlines",
+          "role": "peer"
+        },
+        {
+          "name": "Lufthansa",
+          "role": "peer"
+        },
+        {
+          "name": "IAG",
+          "role": "peer"
+        },
+        {
+          "name": "Ryanair",
+          "role": "peer"
+        },
+        {
+          "name": "Booking Holdings",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "旅行会社",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "半導体・EC荷主",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Boeing",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Airbus",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "GE Aerospace",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Rolls-Royce",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "IATA air passenger / cargo data",
+          "url": "https://www.iata.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本政府観光局 訪日外客統計",
+          "url": "https://www.jnto.go.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US EIA energy prices / stocks / production",
+          "url": "https://www.eia.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "ICAO aviation statistics / CORSIA",
+          "url": "https://www.icao.int/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "FlightGlobal",
+          "url": "https://www.flightglobal.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "ジェット燃料→ヘッジ・サーチャージ→利益率",
+        "機材遅延→供給制限→運賃",
+        "半導体出荷→航空貨物"
+      ]
+    },
+    {
+      "sector_code": 24,
+      "sector_name": "倉庫・運輸関連業",
+      "subsectors": [
+        {
+          "name": "倉庫",
+          "focus": "稼働率 賃料 自動化"
+        },
+        {
+          "name": "国際フォワーダー",
+          "focus": "海上・航空量 スプレッド"
+        },
+        {
+          "name": "港湾・通関",
+          "focus": "荷役量 貿易障壁"
+        },
+        {
+          "name": "3PL・低温物流",
+          "focus": "在庫回転 設備"
+        },
+        {
+          "name": "物流不動産",
+          "focus": "供給 空室"
+        }
+      ],
+      "entities": [
+        {
+          "name": "DHL Group",
+          "role": "peer"
+        },
+        {
+          "name": "DSV",
+          "role": "peer"
+        },
+        {
+          "name": "Kuehne+Nagel",
+          "role": "peer"
+        },
+        {
+          "name": "GXO",
+          "role": "peer"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "製薬・食品・自動車荷主",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Prologis",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "倉庫自動化メーカー",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "海運航空会社",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IATA air passenger / cargo data",
+          "url": "https://www.iata.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Drewry public shipping research",
+          "url": "https://www.drewry.co.uk/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Freightos public freight indices",
+          "url": "https://www.freightos.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "The Loadstar logistics coverage",
+          "url": "https://theloadstar.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本倉庫協会",
+          "url": "https://www.nissokyo.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "在庫調整→保管量と取扱量の逆方向",
+        "関税前倒し輸入→一時荷量",
+        "自動化投資→人件費と償却"
+      ]
+    },
+    {
+      "sector_code": 25,
+      "sector_name": "情報・通信業",
+      "subsectors": [
+        {
+          "name": "通信",
+          "focus": "ARPU 解約 基地局"
+        },
+        {
+          "name": "IT・クラウド",
+          "focus": "受注 残存履行義務 利用量"
+        },
+        {
+          "name": "広告・ネット",
+          "focus": "広告単価 利用者 AI検索"
+        },
+        {
+          "name": "ゲーム・映像",
+          "focus": "課金 継続率 制作費"
+        },
+        {
+          "name": "ソフト・セキュリティ",
+          "focus": "更新 ARR 規制"
+        },
+        {
+          "name": "放送・出版",
+          "focus": "広告費 配信権"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Microsoft",
+          "role": "peer"
+        },
+        {
+          "name": "Alphabet",
+          "role": "peer"
+        },
+        {
+          "name": "Amazon",
+          "role": "peer"
+        },
+        {
+          "name": "Meta",
+          "role": "peer"
+        },
+        {
+          "name": "Oracle",
+          "role": "peer"
+        },
+        {
+          "name": "SAP",
+          "role": "peer"
+        },
+        {
+          "name": "Netflix",
+          "role": "peer"
+        },
+        {
+          "name": "Electronic Arts",
+          "role": "peer"
+        },
+        {
+          "name": "企業IT部門",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "広告主",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "ゲームユーザー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "NVIDIA",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Broadcom",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Ericsson",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Nokia",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "IDC public market releases",
+          "url": "https://www.idc.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "GSMA Intelligence public releases",
+          "url": "https://www.gsma.com/",
+          "kind": "association"
+        },
+        {
+          "name": "Light Reading",
+          "url": "https://www.lightreading.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "GamesIndustry.biz",
+          "url": "https://www.gamesindustry.biz/",
+          "kind": "specialist"
+        },
+        {
+          "name": "SEC EDGAR issuer filings",
+          "url": "https://www.sec.gov/edgar",
+          "kind": "filings"
+        },
+        {
+          "name": "総務省 情報通信・制度",
+          "url": "https://www.soumu.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "US Federal Trade Commission",
+          "url": "https://www.ftc.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "European Commission policy / competition",
+          "url": "https://commission.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "情報サービス産業協会",
+          "url": "https://www.jisa.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "e-Stat 政府統計",
+          "url": "https://www.e-stat.go.jp/",
+          "kind": "statistics"
+        }
+      ],
+      "spillover_paths": [
+        "AI投資→国内クラウド・SI需要と競争",
+        "広告予算→媒体構成・単価",
+        "データ保護規制→セキュリティ投資"
+      ]
+    },
+    {
+      "sector_code": 26,
+      "sector_name": "卸売業",
+      "subsectors": [
+        {
+          "name": "総合商社資源",
+          "focus": "権益 市況 数量"
+        },
+        {
+          "name": "食料・農産物",
+          "focus": "穀物 油脂 物流"
+        },
+        {
+          "name": "機械・電材",
+          "focus": "受注 在庫 半導体"
+        },
+        {
+          "name": "化学・燃料",
+          "focus": "スプレッド 商流"
+        },
+        {
+          "name": "建材・住宅",
+          "focus": "着工 供給"
+        },
+        {
+          "name": "消費財・IP卸",
+          "focus": "流通 ライセンス"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Glencore",
+          "role": "peer"
+        },
+        {
+          "name": "Trafigura",
+          "role": "peer"
+        },
+        {
+          "name": "Bunge",
+          "role": "peer"
+        },
+        {
+          "name": "Wilmar",
+          "role": "peer"
+        },
+        {
+          "name": "DKSH",
+          "role": "peer"
+        },
+        {
+          "name": "Ferguson",
+          "role": "peer"
+        },
+        {
+          "name": "Sysco",
+          "role": "peer"
+        },
+        {
+          "name": "Walmart",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "自動車OEM",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "食品メーカー",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "住宅企業",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "資源メジャー",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "TSMC",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "BASF",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "FAO GLOBEFISH / food price index",
+          "url": "https://www.fao.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USDA WASDE / FAS / NASS",
+          "url": "https://www.usda.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "IEA energy market reports",
+          "url": "https://www.iea.org/reports",
+          "kind": "statistics"
+        },
+        {
+          "name": "London Metal Exchange",
+          "url": "https://www.lme.com/",
+          "kind": "prices"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "財務省貿易統計",
+          "url": "https://www.customs.go.jp/toukei/info/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "ICIS public petrochemical market news",
+          "url": "https://www.icis.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本貿易会",
+          "url": "https://www.jftc.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "商品市況→権益とトレード損益を分離",
+        "顧客在庫→専門商社売上",
+        "規制・制裁→商流と運転資金"
+      ]
+    },
+    {
+      "sector_code": 27,
+      "sector_name": "小売業",
+      "subsectors": [
+        {
+          "name": "食品・スーパー",
+          "focus": "客数 単価 PB"
+        },
+        {
+          "name": "百貨店・専門店",
+          "focus": "富裕層 訪日"
+        },
+        {
+          "name": "衣料",
+          "focus": "値引き 在庫 季節"
+        },
+        {
+          "name": "住関連・家電",
+          "focus": "住宅 更新需要"
+        },
+        {
+          "name": "EC",
+          "focus": "GMV 物流 広告"
+        },
+        {
+          "name": "ドラッグ・コンビニ",
+          "focus": "出店 調剤 客単価"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Walmart",
+          "role": "peer"
+        },
+        {
+          "name": "Costco",
+          "role": "peer"
+        },
+        {
+          "name": "Target",
+          "role": "peer"
+        },
+        {
+          "name": "Home Depot",
+          "role": "peer"
+        },
+        {
+          "name": "Inditex",
+          "role": "peer"
+        },
+        {
+          "name": "Alibaba",
+          "role": "peer"
+        },
+        {
+          "name": "JD.com",
+          "role": "peer"
+        },
+        {
+          "name": "消費者の所得・旅行・住宅市場",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Nestle",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Nike",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Samsung",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "海外ブランド",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "National Retail Federation",
+          "url": "https://nrf.com/",
+          "kind": "association"
+        },
+        {
+          "name": "US BLS PPI / CPI / employment",
+          "url": "https://www.bls.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US BEA GDP / consumption / investment",
+          "url": "https://www.bea.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本政府観光局 訪日外客統計",
+          "url": "https://www.jnto.go.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "経済産業省 生産動態・鉱工業統計",
+          "url": "https://www.meti.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "USTR tariffs / trade policy",
+          "url": "https://ustr.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "日本チェーンストア協会",
+          "url": "https://www.jcsa.gr.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "Retail Dive",
+          "url": "https://www.retaildive.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "実質賃金→販売数量とPB化",
+        "訪日客→化粧品・百貨店",
+        "在庫圧縮→仕入企業への発注"
+      ]
+    },
+    {
+      "sector_code": 28,
+      "sector_name": "銀行業",
+      "subsectors": [
+        {
+          "name": "国内貸出",
+          "focus": "利鞘 金利 貸出需要"
+        },
+        {
+          "name": "海外銀行",
+          "focus": "預金beta NIM"
+        },
+        {
+          "name": "企業信用",
+          "focus": "貸倒 商業不動産"
+        },
+        {
+          "name": "市場運用",
+          "focus": "債券評価 デュレーション"
+        },
+        {
+          "name": "規制・資本",
+          "focus": "自己資本 流動性"
+        }
+      ],
+      "entities": [
+        {
+          "name": "JPMorgan Chase",
+          "role": "peer"
+        },
+        {
+          "name": "Bank of America",
+          "role": "peer"
+        },
+        {
+          "name": "Citi",
+          "role": "peer"
+        },
+        {
+          "name": "HSBC",
+          "role": "peer"
+        },
+        {
+          "name": "DBS",
+          "role": "peer"
+        },
+        {
+          "name": "BNP Paribas",
+          "role": "peer"
+        },
+        {
+          "name": "不動産・中小企業・大企業の借入需要",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "預金者",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "中央銀行",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "市場調達",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "日本銀行 金融・物価・貸出統計",
+          "url": "https://www.boj.or.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Federal Reserve rates / credit / supervision",
+          "url": "https://www.federalreserve.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "ECB monetary / banking supervision data",
+          "url": "https://www.ecb.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Bank for International Settlements",
+          "url": "https://www.bis.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "金融庁",
+          "url": "https://www.fsa.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "IMF macro / financial stability",
+          "url": "https://www.imf.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "SEC EDGAR issuer filings",
+          "url": "https://www.sec.gov/edgar",
+          "kind": "filings"
+        },
+        {
+          "name": "全国銀行協会",
+          "url": "https://www.zenginkyo.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "Banking Dive",
+          "url": "https://www.bankingdive.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "政策金利→貸出・預金改定時差→NIM",
+        "CRE空室→信用費用",
+        "規制資本→RWAと貸出余力"
+      ]
+    },
+    {
+      "sector_code": 29,
+      "sector_name": "証券・商品先物取引業",
+      "subsectors": [
+        {
+          "name": "投資銀行",
+          "focus": "IPO M&A 案件残"
+        },
+        {
+          "name": "ブローカレッジ",
+          "focus": "売買代金 信用残"
+        },
+        {
+          "name": "資産運用",
+          "focus": "資金流入 AUM 手数料"
+        },
+        {
+          "name": "市場・デリバティブ",
+          "focus": "ボラティリティ 建玉"
+        },
+        {
+          "name": "取引所",
+          "focus": "商品構成 規制"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Goldman Sachs",
+          "role": "peer"
+        },
+        {
+          "name": "Morgan Stanley",
+          "role": "peer"
+        },
+        {
+          "name": "Charles Schwab",
+          "role": "peer"
+        },
+        {
+          "name": "CME Group",
+          "role": "peer"
+        },
+        {
+          "name": "ICE",
+          "role": "peer"
+        },
+        {
+          "name": "HKEX",
+          "role": "peer"
+        },
+        {
+          "name": "機関投資家",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "企業資金調達",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "個人投資家",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "取引所・清算機関",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "市場データ事業者",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "JPX master / derivatives / trading statistics",
+          "url": "https://www.jpx.co.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Bank for International Settlements",
+          "url": "https://www.bis.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "SEC EDGAR issuer filings",
+          "url": "https://www.sec.gov/edgar",
+          "kind": "filings"
+        },
+        {
+          "name": "ESMA financial markets regulation",
+          "url": "https://www.esma.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "Federal Reserve rates / credit / supervision",
+          "url": "https://www.federalreserve.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "金融庁",
+          "url": "https://www.fsa.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "IMF macro / financial stability",
+          "url": "https://www.imf.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本証券業協会",
+          "url": "https://www.jsda.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "Financial News public summaries",
+          "url": "https://www.fnlondon.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "金利・ボラティリティ→売買・証拠金需要",
+        "IPO再開→引受手数料",
+        "ETF資金流入→運用収入"
+      ]
+    },
+    {
+      "sector_code": 30,
+      "sector_name": "保険業",
+      "subsectors": [
+        {
+          "name": "損保",
+          "focus": "料率 損害率 自然災害"
+        },
+        {
+          "name": "生保",
+          "focus": "新契約 解約 運用"
+        },
+        {
+          "name": "再保険",
+          "focus": "更新料率 キャパシティ"
+        },
+        {
+          "name": "健康・年金",
+          "focus": "医療費 長寿"
+        },
+        {
+          "name": "資本・会計",
+          "focus": "経済価値 規制"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Allianz",
+          "role": "peer"
+        },
+        {
+          "name": "AXA",
+          "role": "peer"
+        },
+        {
+          "name": "Munich Re",
+          "role": "peer"
+        },
+        {
+          "name": "Swiss Re",
+          "role": "peer"
+        },
+        {
+          "name": "MetLife",
+          "role": "peer"
+        },
+        {
+          "name": "Prudential",
+          "role": "peer"
+        },
+        {
+          "name": "企業・家計",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "再保険購入者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "再保険市場",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "債券・不動産運用先",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Swiss Re Institute sigma",
+          "url": "https://www.swissre.com/institute/",
+          "kind": "specialist"
+        },
+        {
+          "name": "AM Best public insurance research",
+          "url": "https://www.ambest.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "EIOPA insurance supervision",
+          "url": "https://www.eiopa.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "金融庁",
+          "url": "https://www.fsa.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "日本銀行 金融・物価・貸出統計",
+          "url": "https://www.boj.or.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Federal Reserve rates / credit / supervision",
+          "url": "https://www.federalreserve.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "IMF macro / financial stability",
+          "url": "https://www.imf.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本損害保険協会",
+          "url": "https://www.sonpo.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "生命保険協会",
+          "url": "https://www.seiho.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "再保険更新料率→元受保険コスト",
+        "金利変化→新契約利回り・評価損",
+        "災害頻度→損害率・保険料"
+      ]
+    },
+    {
+      "sector_code": 31,
+      "sector_name": "その他金融業",
+      "subsectors": [
+        {
+          "name": "リース",
+          "focus": "設備投資 残価 調達"
+        },
+        {
+          "name": "消費者金融",
+          "focus": "延滞 貸倒 金利"
+        },
+        {
+          "name": "決済",
+          "focus": "取扱高 手数料 越境"
+        },
+        {
+          "name": "資産運用・投資",
+          "focus": "資金流入 評価"
+        },
+        {
+          "name": "航空機・不動産金融",
+          "focus": "稼働 残存価値"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Visa",
+          "role": "peer"
+        },
+        {
+          "name": "Mastercard",
+          "role": "peer"
+        },
+        {
+          "name": "American Express",
+          "role": "peer"
+        },
+        {
+          "name": "PayPal",
+          "role": "peer"
+        },
+        {
+          "name": "AerCap",
+          "role": "peer"
+        },
+        {
+          "name": "Blackstone",
+          "role": "peer"
+        },
+        {
+          "name": "小売・EC",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "航空会社",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "設備投資企業",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "銀行",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "債券市場",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Boeing",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "Airbus",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Bank for International Settlements",
+          "url": "https://www.bis.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本銀行 金融・物価・貸出統計",
+          "url": "https://www.boj.or.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "Federal Reserve rates / credit / supervision",
+          "url": "https://www.federalreserve.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "ECB monetary / banking supervision data",
+          "url": "https://www.ecb.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "金融庁",
+          "url": "https://www.fsa.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "SEC EDGAR issuer filings",
+          "url": "https://www.sec.gov/edgar",
+          "kind": "filings"
+        },
+        {
+          "name": "IATA air passenger / cargo data",
+          "url": "https://www.iata.org/",
+          "kind": "statistics"
+        },
+        {
+          "name": "リース事業協会",
+          "url": "https://www.leasing.or.jp/",
+          "kind": "association"
+        },
+        {
+          "name": "PYMNTS public payments news",
+          "url": "https://www.pymnts.com/",
+          "kind": "specialist"
+        }
+      ],
+      "spillover_paths": [
+        "航空機供給不足→リース料・残価",
+        "越境旅行→決済収入",
+        "金利上昇→調達と信用費用"
+      ]
+    },
+    {
+      "sector_code": 32,
+      "sector_name": "不動産業",
+      "subsectors": [
+        {
+          "name": "オフィス",
+          "focus": "空室 賃料 供給"
+        },
+        {
+          "name": "住宅",
+          "focus": "価格 成約 住宅ローン"
+        },
+        {
+          "name": "物流",
+          "focus": "需要 供給 空室"
+        },
+        {
+          "name": "ホテル・商業",
+          "focus": "RevPAR 売上歩合"
+        },
+        {
+          "name": "データセンター",
+          "focus": "電力確保 契約容量"
+        },
+        {
+          "name": "開発・REIT",
+          "focus": "CAPレート 調達"
+        }
+      ],
+      "entities": [
+        {
+          "name": "CBRE",
+          "role": "peer"
+        },
+        {
+          "name": "JLL",
+          "role": "peer"
+        },
+        {
+          "name": "Prologis",
+          "role": "peer"
+        },
+        {
+          "name": "Brookfield",
+          "role": "peer"
+        },
+        {
+          "name": "Equinix",
+          "role": "peer"
+        },
+        {
+          "name": "Amazon",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "Microsoft",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "旅行者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "企業テナント",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "建設会社",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "銀行",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "送配電企業",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国土交通省 建築着工・建設受注・交通統計",
+          "url": "https://www.mlit.go.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US Census housing / construction / retail / inventories",
+          "url": "https://www.census.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CBRE real estate research",
+          "url": "https://www.cbre.com/insights",
+          "kind": "specialist"
+        },
+        {
+          "name": "JLL research",
+          "url": "https://www.jll.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "Nareit REIT data",
+          "url": "https://www.reit.com/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CoStar / STR public hotel data",
+          "url": "https://str.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本銀行 金融・物価・貸出統計",
+          "url": "https://www.boj.or.jp/statistics/",
+          "kind": "statistics"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "不動産協会",
+          "url": "https://www.fdk.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "金利→CAPレート・開発採算",
+        "クラウド投資→DC賃貸と電力制約",
+        "出社率→オフィス賃料"
+      ]
+    },
+    {
+      "sector_code": 33,
+      "sector_name": "サービス業",
+      "subsectors": [
+        {
+          "name": "人材・BPO",
+          "focus": "求人数 稼働率 時給"
+        },
+        {
+          "name": "コンサル・IT支援",
+          "focus": "受注 稼働率"
+        },
+        {
+          "name": "旅行・ホテル",
+          "focus": "予約 ADR RevPAR"
+        },
+        {
+          "name": "娯楽・イベント",
+          "focus": "動員 単価 IP"
+        },
+        {
+          "name": "環境・廃棄物",
+          "focus": "処理量 資源回収"
+        },
+        {
+          "name": "医療介護・教育",
+          "focus": "制度 報酬 人員"
+        },
+        {
+          "name": "警備・施設",
+          "focus": "賃金 省人化"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Accenture",
+          "role": "peer"
+        },
+        {
+          "name": "Adecco",
+          "role": "peer"
+        },
+        {
+          "name": "Randstad",
+          "role": "peer"
+        },
+        {
+          "name": "ManpowerGroup",
+          "role": "peer"
+        },
+        {
+          "name": "Booking Holdings",
+          "role": "peer"
+        },
+        {
+          "name": "Marriott",
+          "role": "peer"
+        },
+        {
+          "name": "Waste Management",
+          "role": "peer"
+        },
+        {
+          "name": "Live Nation",
+          "role": "peer"
+        },
+        {
+          "name": "企業IT・採用予算",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "旅行者",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "自治体",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "医療教育需要",
+          "role": "customer_or_end_market"
+        },
+        {
+          "name": "労働市場",
+          "role": "supplier_or_input"
+        },
+        {
+          "name": "不動産・クラウド供給者",
+          "role": "supplier_or_input"
+        }
+      ],
+      "sources": [
+        {
+          "name": "US BLS PPI / CPI / employment",
+          "url": "https://www.bls.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "US BEA GDP / consumption / investment",
+          "url": "https://www.bea.gov/",
+          "kind": "statistics"
+        },
+        {
+          "name": "日本政府観光局 訪日外客統計",
+          "url": "https://www.jnto.go.jp/",
+          "kind": "statistics"
+        },
+        {
+          "name": "CoStar / STR public hotel data",
+          "url": "https://str.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "厚生労働省 薬価・医療・雇用",
+          "url": "https://www.mhlw.go.jp/",
+          "kind": "policy"
+        },
+        {
+          "name": "EUR-Lex enacted EU law",
+          "url": "https://eur-lex.europa.eu/",
+          "kind": "policy"
+        },
+        {
+          "name": "US Federal Trade Commission",
+          "url": "https://www.ftc.gov/",
+          "kind": "policy"
+        },
+        {
+          "name": "IDC public market releases",
+          "url": "https://www.idc.com/",
+          "kind": "specialist"
+        },
+        {
+          "name": "日本人材派遣協会",
+          "url": "https://www.jassa.or.jp/",
+          "kind": "association"
+        }
+      ],
+      "spillover_paths": [
+        "海外採用鈍化→人材需要→稼働率",
+        "AI導入→BPO単価と省人化",
+        "訪日需要→旅行・ホテル",
+        "廃棄物規制→処理単価と設備"
+      ]
+    }
+  ]
+}

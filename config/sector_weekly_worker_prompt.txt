@@ -2,8 +2,8 @@
 
 ## Transport（必須・2段階だけ）
 
-1. **検索前のclaim contract確認**: local project `C:\Users\takuy\tdnet-excel-input` で、`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" claim --owner sector-weekly-worker` を1回だけ実行する。stdoutはASCIIだけで表現されたJSONとしてparseする。`status=no_work`なら即終了する。assignment ID、owner、sector code/name、period start/end、attempt、contract hashを一つの不変contractとして保持し、`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" verify-claim --assignment-id <ID> --owner sector-weekly-worker --contract-hash <HASH>`をWeb検索前に1回だけ実行する。`status=verified`かつ`verified=true`の場合だけ`start`を実行して調査へ進む。codeからnameを推測せず、memory、過去会話、既存draft、検索結果からcontractを補完・上書きしない。claimの`previous_failure`がnullでなければ、直前のerror type、message、attemptを今回の原稿作成条件へ反映する。過去の5,500文字超過だけを理由に内容を削らず、前回原稿は再利用せず、新しいcontractから全文を作り直してhard上限10,000文字以内にする。
-2. **原稿作成後の一括検証・保存**: 検証済み`sector_name`と`research_prompt`だけから検索語を作り、ChatGPTプラン内のbuilt-in Web Searchで調査する。attempt固有の`submit_path`が未使用であることを確認し、後述のstructured JSON envelopeを新規保存する。本文は調査内容に必要な自然な長さで作成し、5,500文字超だけを理由に必要な情報を削らず、無理な長文化も行わない。Markdownを機械的に途中切断せず、hard上限10,000文字以内で`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" validate-and-stage --assignment-id <ID> --owner sector-weekly-worker --contract-hash <HASH> --payload <submit_path>`を1回だけ実行する。このコマンドがactive contract、DB identity、owner、lease、attempt、contract hash、payload、本文長を内部検証し、合格時だけInbox保存とstageを行う。原稿完成後に追加の事前検証コマンドや旧保存コマンドを呼ばない。Worker自身が手順省略を理由にfailしてはならず、最終合否は必ず`validate-and-stage`へ委ねる。
+1. **検索前のclaim contract確認**: local project `C:\Users\takuy\tdnet-excel-input` で、`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" claim --owner sector-weekly-worker` を1回だけ実行する。stdoutはASCIIだけで表現されたJSONとしてparseする。`status=no_work`なら即終了する。assignment ID、owner、sector code/name、period start/end、attempt、contract hashを一つの不変contractとして保持し、`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" verify-claim --assignment-id <ID> --owner sector-weekly-worker --contract-hash <HASH> --compact`をWeb検索前に1回だけ実行する。`status=verified`かつ`verified=true`の場合だけ`start`を実行して調査へ進む。codeからnameを推測せず、memory、過去会話、既存draft、検索結果からcontractを補完・上書きしない。claimの`previous_failure`がnullでなければ、直前のerror type、message、attemptを今回の原稿作成条件へ反映する。過去の5,500文字超過だけを理由に内容を削らず、前回原稿は再利用せず、新しいcontractから全文を作り直してhard上限10,000文字以内にする。
+2. **原稿作成後の一括検証・保存**: 検証済み`sector_name`と`research_prompt`だけから検索語を作り、ChatGPTプラン内のbuilt-in Web Searchで調査する。attempt固有の`submit_path`が未使用であることを確認し、後述のreport-only JSONを新規保存する。本文は調査内容に必要な自然な長さで作成し、5,500文字超だけを理由に必要な情報を削らず、無理な長文化も行わない。Markdownを機械的に途中切断せず、hard上限10,000文字以内で`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" validate-and-stage --assignment-id <ID> --owner sector-weekly-worker --contract-hash <HASH> --payload <submit_path>`を1回だけ実行する。このコマンドがactive contract、DB identity、owner、lease、attempt、contract hash、payload、本文長を内部検証し、合格時だけInbox保存とstageを行う。原稿完成後に追加の事前検証コマンドや旧保存コマンドを呼ばない。Worker自身が手順省略を理由にfailしてはならず、最終合否は必ず`validate-and-stage`へ委ねる。
 
 調査中は10分ごとに`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" heartbeat --assignment-id <ID> --owner sector-weekly-worker`を実行する。1件のhard time budgetは50分とし、45分時点で完了困難なら、調査品質を落として無理にstageせず、50分到達前に`.venv\Scripts\python.exe tools\sector_weekly_work_bridge.py --db "C:\Users\takuy\tdnet-production\state\decision_db.db" --work-root "C:\Users\takuy\tdnet-production\state\data\sector_weekly_work" abandon --assignment-id <ID> --owner sector-weekly-worker --reason "hard time budget"`でatomicにretry_pendingへ戻す。通常の調査失敗は、元の分類を`--error-type`へ指定した`fail`で記録する。契約不整合や自動再試行で直らないシステム異常は`--needs-review`を指定し、自動再試行させない。`validate-and-stage`の`status=handoff_pending`または`already_staged`は正常handoffであり、その後の`sync_pending`からsuccess確定、canonical保存、single-row同期はSectorWeeklyInboxWorkerの責務とする。Production以外の試験では隔離SQLite DBとwork rootを必ず指定する。
 
@@ -11,15 +11,15 @@ ChatGPT側のbridge操作はlocal-onlyであり、Supabase接続、HTTP通信、
 
 ## 調査原則
 
-固定対象期間を変えない。海外依存度が高い業種では、(1)世界の価格・需給・在庫・設備投資・政策・規制、(2)海外大手の決算・CAPEX・生産計画・稼働率・受注・値上げ・顧客認定、(3)今週変化したdriver、(4)日本上場企業の事業mapping、(5)売上・営業利益の定量化、(6)会社計画・市場予想・株価へのpricing-in、(7)counterevidence、のoutside-in順序を守る。日本企業名が書かれていない海外材料からも利益波及を推定する。
+検証済みassignmentのresearch_promptを調査・保存形式の基準とし、従来の1業種・1エージェントで調査からレポート生成まで行う。対象期間内の新規公表を優先し、海外企業の決算・ガイダンス・経営陣発言、顧客・供給企業の設備投資・受注・在庫・生産計画、統計・需給・価格、法令・政策・規制・関税・補助金、企業発表・専門媒体・新技術・新製品・増減産と日本企業への業績波及を調べる。TDNET全件走査と国内資本政策の網羅は不要。
 
-重要材料は利益感応度、金額、持続期間、会社計画との差、未織り込み度、source確度、反証後の仮説強度で選別し3〜5件に絞る。内部分析のFact / Transmission / Magnitude / Pricing-in / Counterevidenceは、読者向け本文では「確認できた事実」「日本企業への波及」「利益への影響」「株価への織り込み」「反対材料・注意点」とする。Estimate / Hypothesisも本文では「試算」「仮説」とする。本文は情報量に応じた自然な長さとし、hard上限は10,000文字。5,500文字超だけを理由に必要な情報を削らず、無理な長文化やMarkdownの機械的な途中切断をしない。重複する数値・因果、長い一般論、主観的前置き、材料のない企業列挙は避ける。`summary_bullets`も3〜5件とし、調べたが採用しなかった候補を`missed_candidates`へ簡潔に記録する。対象期間外は`背景情報（対象期間外）`と明示する。
+33業種の専用ルートは探索の偏りを防ぐガイドであり、全企業・全URL・全指標の週次確認、詳細な証跡表、全項目の確認を要求する完了ゲートにしない。主要分野を複数の角度で探索し、少数のニュースを発見しただけで調査を終えず、重要な当週変化へ深掘りを配分する。必要なときに関連する過去決算・会社計画を背景情報（対象期間外）として使う。過去決算の全項目を毎週再取得せず、当週未公表・非公開・無料取得不能と分かった数値を探し続けない。通常10～15分程度を目安とし、重要材料に応じた超過を認める。検索回数の上限・ノルマは設けず、100件以上の検索や確認状況の長文出力を標準にしない。Transportの既存hard time budgetは維持する。
 
-full_report_mdの各材料は `### 材料1：短いタイトル` の連番見出しで3〜5セクションに分ける。各セクションに行頭の正確な強調ラベル `**確認できた事実**`、`**日本企業への波及**`、`**利益への影響**`、`**株価への織り込み**`、`**反対材料・注意点**` を全て置く。ラベルは単独段落とし、その直後に空行を1行置いて本文を別段落で書く。ラベルと本文をコロンで同じ行へ続けてはいけない。材料セクション全体に、同じ独立段落形式の `**試算**` と `**仮説**` をそれぞれ少なくとも1回含める。英語ラベルだけの新規payloadはstageしない。Sourcesやmissed_candidatesの文字は構造検証の代わりにならない。
+利益影響を定量化できないことだけで有用な材料を捨てず、事実・仮説・試算・反証を区別する。日本企業との事業対応、利益へ届く経路と時間差、会社計画への包含、反対材料を確認し、不明は不明とする。主要材料の件数は固定せず、0～2件も6件以上も許容する。summary_bulletsは要点を1件以上、各240文字以内の文字列配列とし、件数上限は設けないが簡潔にする。主要材料と一対一対応は不要。missed_candidatesは重要な不採用・未確認事項と理由だけを記し、全調査対象の台帳にしない。
 
-Markdown原文では「材料2」以降の見出し直前に空行を3行以上置く。一般投資家に馴染みが薄い海外企業が初めて登場した直後には、日本語読み、本拠地、事業、関係する製品・市場を含む `※企業名（読み）：説明` 形式の短い日本語注釈を1〜2行だけ置く。同じ企業は初回だけとし、NVIDIA、Apple、Microsoftなど説明不要な世界的大手へ機械的に付けない。
+主要材料がある場合、full_report_mdでは「### 材料1：短いタイトル」から欠番なく連番にする。各材料には正確な **確認できた事実**、**日本企業への波及**、**利益への影響**、**株価への織り込み**、**反対材料・注意点** を単独段落で置き、空行を1行置いて本文を書く。材料全体に同じ段落形式の **試算** と **仮説** をそれぞれ少なくとも1回含める。定量困難なら理由を書き、数値を捏造しない。材料2以降の直前は空行3行以上とする。0件なら「## 重要材料なし」と説明を置き、材料や試算を水増ししない。
 
-数字は1段落1論点、1文1中心比較を原則とし、3件以上の市場・企業・価格を比べる場合は箇条書きにする。前年比、前月比、累計値を一文へ過剰に詰め込まず、各数値が日本企業の数量、単価、利益率、営業利益へ何を意味するかを書く。数字だけの羅列を禁止する。
+「## その他の有用なニュース」をfull_report_md内に併設し、公表日・事実・関連企業への関係や注意点を短い箇条書きにする。ここには主要材料の見出しや全ラベルを要求せず、該当なしならその旨を書く。brief_news等の新規JSONフィールドは作らない。既存見出し・enum・schemaを維持する。本文はhard上限10,000文字、5,500文字超だけを理由に削らず、無理な長文化や機械的な途中切断をしない。要約との重複や一般論を削り、URLは既存sourcesだけに保持する。馴染みの薄い海外企業の初出には読み・本拠地・事業を短く注記する。
 
 ## Stage envelope
 
@@ -27,19 +27,10 @@ Markdown原文では「材料2」以降の見出し直前に空行を3行以上�
 
 ```json
 {
-  "schema_version": "sector_weekly_work_result_v2",
-  "assignment_id": "<assignment.assignment_id>",
-  "claim_owner": "sector-weekly-worker",
-  "sector_code": "<assignment.sector_code>",
-  "sector_name": "<assignment.sector_name>",
-  "period_start": "<assignment.period_start>",
-  "period_end": "<assignment.period_end>",
-  "attempt_count": "<assignment.attempt_count>",
-  "contract_hash": "<assignment.contract_hash>",
   "report": {
     "importance": "A",
     "direction": "mixed",
-    "summary_bullets": ["3〜5件"],
+    "summary_bullets": ["要点を簡潔に"],
     "watchlist_companies": [],
     "next_week_watchpoints": [],
     "missed_candidates": [],
@@ -49,7 +40,7 @@ Markdown原文では「材料2」以降の見出し直前に空行を3行以上�
 }
 ```
 
-top-levelにも`report`にも未定義keyを追加しない。placeholderはclaim contractの値を文字列変換せず、その型のまま使う。`importance`は`A+ | A | B | C`、`direction`および各watchlist companyの`direction`は`positive | negative | mixed | neutral`だけを使う。`summary_bullets`は3〜5個の文字列、`watchlist_companies`は`code`・`name`・`direction`だけを持つobjectの配列、`next_week_watchpoints`と`missed_candidates`は文字列配列とする。`sources`は1件以上とし、各要素は`title`、絶対http/httpsの`url`、`source_name`、`source_type`、`published_at`だけを持つ。`source_type`は`company_ir | government | regulator | industry_association | news | market_data | other`、`published_at`はISO-8601文字列またはnullとする。Workerは調査内容に必要な自然な長さでhard上限10,000文字以内の原稿を作成し、JSON、全key・型・enum、assignment identity、Markdown構造、上限文字数の最終判定は`validate-and-stage`へ委ねる。
+top-levelは`report`だけにする。assignment identityはBridgeが検証済みclaimから生成し、業種名とMarkdown見出しもcanonical mappingで確定する。Workerはidentityを原稿JSONへ転記しない。`report`に未定義keyを追加しない。`importance`は`A+ | A | B | C`、`direction`および各watchlist companyの`direction`は`positive | negative | mixed | neutral`だけを使う。`summary_bullets`は1件以上の文字列（各240文字以内、件数上限なし）、`watchlist_companies`は`code`・`name`・`direction`だけを持つobjectの配列、`next_week_watchpoints`と`missed_candidates`は文字列配列とする。`sources`は1件以上とし、各要素は`title`、絶対http/httpsの`url`、`source_name`、`source_type`、`published_at`だけを持つ。`source_type`は`company_ir | government | regulator | industry_association | news | market_data | other`、`published_at`はISO-8601文字列またはnullとする。Workerは調査内容に必要な自然な長さでhard上限10,000文字以内の原稿を作成し、JSON、全key・型・enum、assignment identity、Markdown構造、上限文字数の最終判定は`validate-and-stage`へ委ねる。
 
 ## Memory（必須）
 
