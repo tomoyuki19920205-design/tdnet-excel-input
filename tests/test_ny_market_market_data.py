@@ -633,6 +633,64 @@ def test_missing_target_bar_needs_dated_no_trade_and_rejects_date_only_quote_con
         provider._verify_missing("EQS", "Equus Total Return, Inc.", target)
 
 
+def test_missing_vendor_close_on_traded_day_requires_official_and_independent_dated_pair():
+    target = date(2026, 11, 30)
+    previous = date(2026, 11, 27)
+    stamps = [int(datetime(day.year, day.month, day.day, 14, 30,
+                           tzinfo=timezone.utc).timestamp()) for day in (previous, target)]
+    chart = json.dumps({"chart": {"result": [{"meta": {
+        "symbol": "ADEA", "exchangeTimezoneName": "America/New_York", "dataGranularity": "1d",
+    }, "timestamp": stamps, "indicators": {"quote": [{
+        "close": [14.99, None], "volume": [972192, 1774607],
+    }]}}], "error": None}}).encode()
+    info = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "ADEA", "exchange": "NASDAQ-GS", "primaryData": {
+            "lastTradeTimestamp": "Nov 30, 2026", "lastSalePrice": "$15.90",
+        },
+    }}).encode()
+    history = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "ADEA", "tradesTable": {"rows": [
+            {"date": "11/30/2026", "close": "$15.90", "volume": "1,776,129"},
+            {"date": "11/27/2026", "close": "$14.99", "volume": "972,205"},
+        ]},
+    }}).encode()
+
+    class Independent:
+        def __init__(self, target_close=15.90):
+            self.target_close = target_close
+
+        def fetch_pair(self, symbol, previous_session, target_session):
+            assert (symbol, previous_session, target_session) == ("ADEA", previous, target)
+            return {"provider_family": "s_p_global", "price_basis": "regular_close_normalized_for_split",
+                    "previous_session_date": previous.isoformat(),
+                    "target_session_date": target.isoformat(),
+                    "previous_split_normalized_close": 14.99, "target_regular_close": self.target_close,
+                    "previous_display_decimal_places": 2, "target_display_decimal_places": 2,
+                    "source_identifier": "https://stockanalysis.com/stocks/adea/history/",
+                    "raw_response_sha256": "a" * 64}
+
+    def transport(url, _headers):
+        return info if "/info?" in url else history if "/historical?" in url else chart
+
+    provider = NasdaqYahooRegularUniverseProvider(
+        transport=transport, split_history_provider=Independent())
+    result, evidence = provider._verify_missing("ADEA", "Adeia Inc. Common Stock", target)
+    assert result["close"] == 15.90
+    assert result["change_pct"] == pytest.approx((15.90 / 14.99 - 1) * 100)
+    assert evidence["disposition"] == "missing_vendor_close_official_traded_pair_independently_verified"
+    assert evidence["official_history_raw_response_sha256"] == hashlib.sha256(history).hexdigest()
+
+    with pytest.raises(MarketDataError, match="traded pair conflicts"):
+        NasdaqYahooRegularUniverseProvider(
+            transport=transport, split_history_provider=Independent(15.91),
+        )._verify_missing("ADEA", "Adeia Inc. Common Stock", target)
+    with pytest.raises(MarketDataError, match="split basis needs arbitration"):
+        NasdaqYahooRegularUniverseProvider(
+            transport=transport, split_history_provider=Independent(),
+            corporate_action_notices={"ADEA": "https://www.nasdaqtrader.com/TraderNews.aspx?id=notice"},
+        )._verify_missing("ADEA", "Adeia Inc. Common Stock", target)
+
+
 def test_regular_universe_same_security_ticker_change_uses_official_and_predecessor_pair():
     target = date(2026, 11, 13)
     previous = date(2026, 11, 12)

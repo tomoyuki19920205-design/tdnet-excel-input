@@ -1433,6 +1433,46 @@ class NasdaqYahooRegularUniverseProvider:
         primary_stamp = str(primary.get("lastTradeTimestamp") or "")
         primary_close = (_numeric(primary.get("lastSalePrice"), "official date-only quote", nullable=True)
                          if primary_stamp == f"{target.strftime('%b')} {target.day}, {target.year}" else None)
+        official_volume = _numeric(current_row.get("volume"), "official target volume", nullable=True)
+        if official_volume is not None and official_volume > 0:
+            # Yahoo sometimes supplies a target timestamp and volume but no
+            # close. Do not label an exchange-confirmed trading day as no-trade.
+            # Admit its close only when a separate dated regular-close pair
+            # agrees on both sides of the comparison and no split is pending.
+            if symbol in self.corporate_action_notices or symbol in self.corporate_action_evidence:
+                raise MarketDataError(f"regular-universe {symbol}: missing target split basis needs arbitration")
+            independent = self.split_history_provider.fetch_pair(symbol, previous.session_date, target)
+            if (primary_close is None or not close_matches(primary_close, official_target)
+                    or independent.get("previous_session_date") != previous.session_date.isoformat()
+                    or independent.get("target_session_date") != target.isoformat()
+                    or independent.get("price_basis") != "regular_close_normalized_for_split"
+                    or provider_family(str(independent.get("provider_family") or independent.get("provider")))
+                    in {"nasdaq", "yahoo"}):
+                raise MarketDataError(f"regular-universe {symbol}: missing target traded pair conflicts")
+            previous_digits = int(independent["previous_display_decimal_places"])
+            target_digits = int(independent["target_display_decimal_places"])
+            if (not close_matches(previous.regular_close, official_previous)
+                    or not close_matches(float(independent["previous_split_normalized_close"]),
+                                         round_market_display(official_previous, previous_digits))
+                    or not close_matches(float(independent["target_regular_close"]),
+                                         round_market_display(official_target, target_digits))):
+                raise MarketDataError(f"regular-universe {symbol}: missing target traded pair conflicts")
+            evidence.update({
+                "disposition": "missing_vendor_close_official_traded_pair_independently_verified",
+                "official_history_source_identifier": history_url,
+                "official_history_raw_response_sha256": hashlib.sha256(history_raw).hexdigest(),
+                "official_previous_session_date": previous.session_date.isoformat(),
+                "official_previous_close": official_previous,
+                "official_target_session_date": target.isoformat(),
+                "official_target_close": official_target,
+                "official_target_volume": official_volume,
+                "independent_eod": independent,
+                "date_only_quote_close": primary_close,
+            })
+            return {"symbol": symbol, "name": name, "close": official_target,
+                    "change_pct": (official_target / official_previous - 1.0) * 100.0,
+                    "volume": official_volume, "quote_source_identifier": history_url,
+                    "quote_raw_response_sha256": evidence["official_history_raw_response_sha256"]}, evidence
         if (str(current_row.get("volume", "")).strip() != "0"
                 or not close_matches(official_target, official_previous)
                 or not close_matches(previous.regular_close, official_previous)
