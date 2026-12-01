@@ -3315,6 +3315,21 @@ def test_new_listing_date_can_be_corroborated_by_official_nasdaq_event():
     assert verified["date_confirmation_sha256"] == hashlib.sha256(event).hexdigest()
 
 
+def test_sec_fractional_reverse_split_ratio_is_verified_exactly():
+    sec = (b"DDC NYSE American Reverse Share Split effective November 30, 2026 "
+           b"at a ratio of 1-for-7.99. Every 7.99 Class A ordinary shares "
+           b"will be combined into one Class A ordinary share.")
+    evidence = {"event_type": "reverse_split", "prior_ticker": "DDC",
+                "effective_session_date": "2026-11-30", "exchange": "NYSE American",
+                "new_shares": 100, "old_shares": 799,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1808110/filing.htm"}
+    verified = verify_corporate_action_evidence("DDC", evidence, transport=lambda *_: sec)
+    assert verified["new_shares"] == 100 and verified["old_shares"] == 799
+    with pytest.raises(MarketDataError, match="split ratio"):
+        verify_corporate_action_evidence(
+            "DDC", {**evidence, "old_shares": 798}, transport=lambda *_: sec)
+
+
 def test_psky_captured_screener_artifact_is_excluded_only_with_dated_independent_closes():
     captured = ACTION_CLOSES["PSKY"]
     prior_day = date.fromisoformat(captured["prior_session_date"])

@@ -16,6 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable, Iterable, Protocol
 from urllib.error import HTTPError, URLError
@@ -1825,7 +1826,17 @@ def verify_corporate_action_evidence(
             rf"\b{new_shares}\s*[- ]?for\s*[- ]?{old_shares}\b",
             rf"\b{new_shares}\s*[:/]\s*{old_shares}\b",
         )
-        if ("SPLIT" not in upper or not any(re.search(pattern, upper, re.I) for pattern in ratio_patterns)):
+        ratio_confirmed = any(re.search(pattern, upper, re.I) for pattern in ratio_patterns)
+        if not ratio_confirmed:
+            # SEC filings can state a fractional reverse ratio such as
+            # 1-for-7.99, represented internally as 100 new for 799 old.
+            ratio_confirmed = any(
+                Fraction(match[1]) / Fraction(match[2]) == Fraction(new_shares, old_shares)
+                for match in re.finditer(
+                    r"\b(\d+(?:\.\d+)?)\s*[- ]?FOR\s*[- ]?(\d+(?:\.\d+)?)\b", upper,
+                )
+            )
+        if "SPLIT" not in upper or not ratio_confirmed:
             raise MarketDataError(f"Top20 {ticker}: SEC source does not confirm split ratio")
     else:
         new_shares = old_shares = 1
