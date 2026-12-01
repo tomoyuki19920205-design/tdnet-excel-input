@@ -363,6 +363,32 @@ def test_regular_universe_recovers_missing_prior_without_applying_future_split()
     with pytest.raises(MarketDataError, match="independent dated pair disagrees"):
         provider._verify_missing("INEO", "INNEOVA Holdings Limited Class A Ordinary Shares", target)
 
+    class CorroboratingHistory:
+        def fetch_pair(self, symbol, previous_day, target_day):
+            assert (symbol, previous_day, target_day) == ("INEO", date(2026, 11, 24), target)
+            return {"provider_family": "s_p_global", "price_basis": "regular_close_normalized_for_split",
+                    "previous_session_date": previous_day.isoformat(), "target_session_date": target_day.isoformat(),
+                    "previous_split_normalized_close": 0.4250, "target_regular_close": 0.4899,
+                    "previous_display_decimal_places": 4, "target_display_decimal_places": 4,
+                    "source_identifier": "https://stockanalysis.com/stocks/ineo/history/",
+                    "raw_response_sha256": "a" * 64}
+
+    info_with_target_quote = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "INEO", "companyName": "INNEOVA Holdings Limited Class A Ordinary Shares",
+        "exchange": "NASDAQ-CM", "secondaryData": None,
+        "primaryData": {"lastTradeTimestamp": "Nov 25, 2026", "lastSalePrice": "$0.4899"},
+    }}).encode()
+    provider = NasdaqYahooRegularUniverseProvider(
+        transport=lambda url, headers: wrong if "chartexchange.com" in url
+        else info_with_target_quote if "/info?" in url else transport(url, headers),
+        split_history_provider=CorroboratingHistory(),
+    )
+    recovered, evidence = provider._verify_missing(
+        "INEO", "INNEOVA Holdings Limited Class A Ordinary Shares", target)
+    assert recovered["close"] == 0.4899
+    assert evidence["disposition"] == "same_class_dated_pair_with_conflicting_quote_reconciled"
+    assert evidence["conflicting_independent_eod"]["target_close"] == 0.5
+
 
 def test_regular_universe_recovers_missing_vendor_prior_after_prior_day_split():
     target = date(2026, 11, 23)

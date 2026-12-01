@@ -912,11 +912,40 @@ class NasdaqYahooRegularUniverseProvider:
                 or independent.get("session") != "regular_close"
                 or independent.get("split_event") is not None
                 or not close_matches(target_bar.regular_close, official_target)
-                or not close_matches(independent["previous_close"], official_previous)
-                or not close_matches(independent["target_close"], official_target)):
+                or not close_matches(independent["previous_close"], official_previous)):
             raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
+        conflicting_independent = None
+        if not close_matches(independent["target_close"], official_target):
+            # A pre-auction last quote can disagree with the exchange's final
+            # close. Keep that conflict and require a different independent
+            # dated pair plus the exchange's date-only closing quote.
+            primary = data.get("primaryData") or {}
+            if (primary.get("lastTradeTimestamp") != f"{target.strftime('%b')} {target.day}, {target.year}"
+                    or not close_matches(_numeric(primary.get("lastSalePrice"), "official target quote"),
+                                         official_target)):
+                raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
+            try:
+                alternate = self.split_history_provider.fetch_pair(symbol, previous_day, target)
+            except (MarketDataError, HTTPError, URLError, TimeoutError, ValueError) as exc:
+                raise MarketDataError(
+                    f"regular-universe {symbol}: missing-prior independent dated pair disagrees"
+                ) from exc
+            if (alternate.get("previous_session_date") != previous_day.isoformat()
+                    or alternate.get("target_session_date") != target.isoformat()
+                    or alternate.get("price_basis") != "regular_close_normalized_for_split"
+                    or provider_family(str(alternate.get("provider_family") or alternate.get("provider")))
+                    in {"nasdaq", "yahoo"}
+                    or not close_matches(float(alternate["previous_split_normalized_close"]),
+                                         round_market_display(official_previous,
+                                                              int(alternate["previous_display_decimal_places"])))
+                    or not close_matches(float(alternate["target_regular_close"]),
+                                         round_market_display(official_target,
+                                                              int(alternate["target_display_decimal_places"])))):
+                raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
+            conflicting_independent, independent = independent, alternate
         evidence = {
-            "disposition": "same_class_dated_pair_recovers_missing_yahoo_previous",
+            "disposition": ("same_class_dated_pair_with_conflicting_quote_reconciled"
+                            if conflicting_independent else "same_class_dated_pair_recovers_missing_yahoo_previous"),
             "comparison_basis": "adjacent_regular_closes_without_effective_split",
             "previous_session_date": previous_day.isoformat(),
             "target_session_date": target.isoformat(),
@@ -932,6 +961,8 @@ class NasdaqYahooRegularUniverseProvider:
             "vendor_action_raw_response_sha256": action["raw_response_sha256"],
             "ignored_future_vendor_split_dates": future_actions,
         }
+        if conflicting_independent:
+            evidence["conflicting_independent_eod"] = conflicting_independent
         return {"symbol": symbol, "name": name, "close": official_target,
                 "change_pct": (official_target / official_previous - 1.0) * 100.0,
                 "volume": target_volume, "quote_source_identifier": history_url,
