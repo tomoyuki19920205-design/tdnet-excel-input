@@ -873,6 +873,7 @@ class NasdaqYahooRegularUniverseProvider:
         self, symbol: str, name: str, target: date, target_bar: DailyBar,
         data: dict[str, Any], history_url: str, history_raw: bytes,
         dated_rows: list[tuple[date, dict[str, Any]]],
+        future_notice: dict[str, Any] | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Use a same-class dated pair when Yahoo alone omits the prior bar."""
         action = self.action_provider.fetch(symbol, target)
@@ -885,6 +886,13 @@ class NasdaqYahooRegularUniverseProvider:
             if effective <= target:
                 raise MarketDataError(f"regular-universe {symbol}: missing prior bar needs an official split notice")
             future_actions.append(effective.isoformat())
+        if future_notice is not None:
+            if future_notice["effective_session_date"] <= target.isoformat():
+                raise MarketDataError(f"regular-universe {symbol}: future split notice date disagrees")
+            try:
+                validate_vendor_actions(action.get("events") or {}, future_notice)
+            except ValueError as exc:
+                raise MarketDataError(f"regular-universe {symbol}: future split notice/vendor conflict") from exc
         normalize = lambda value: re.sub(r"[^a-z0-9]", "", str(value).casefold())
         if (not str(data.get("exchange") or "").upper().startswith("NASDAQ")
                 or normalize(data.get("companyName")) != normalize(name)):
@@ -916,6 +924,7 @@ class NasdaqYahooRegularUniverseProvider:
                 or not close_matches(independent["previous_close"], official_previous)):
             raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
         conflicting_independent = None
+        conflicting_alternate_history = None
         if not close_matches(independent["target_close"], official_target):
             # A pre-auction last quote can disagree with the exchange's final
             # close. Keep that conflict and require a different independent
@@ -927,23 +936,72 @@ class NasdaqYahooRegularUniverseProvider:
                 raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
             try:
                 alternate = self.split_history_provider.fetch_pair(symbol, previous_day, target)
-            except (MarketDataError, HTTPError, URLError, TimeoutError, ValueError) as exc:
-                raise MarketDataError(
-                    f"regular-universe {symbol}: missing-prior independent dated pair disagrees"
-                ) from exc
-            if (alternate.get("previous_session_date") != previous_day.isoformat()
-                    or alternate.get("target_session_date") != target.isoformat()
-                    or alternate.get("price_basis") != "regular_close_normalized_for_split"
-                    or provider_family(str(alternate.get("provider_family") or alternate.get("provider")))
-                    in {"nasdaq", "yahoo"}
-                    or not close_matches(float(alternate["previous_split_normalized_close"]),
-                                         round_market_display(official_previous,
-                                                              int(alternate["previous_display_decimal_places"])))
-                    or not close_matches(float(alternate["target_regular_close"]),
-                                         round_market_display(official_target,
-                                                              int(alternate["target_display_decimal_places"])))):
-                raise MarketDataError(f"regular-universe {symbol}: missing-prior independent dated pair disagrees")
-            conflicting_independent, independent = independent, alternate
+            except (MarketDataError, HTTPError, URLError, TimeoutError, ValueError):
+                alternate = None
+            alternate_valid = bool(
+                alternate
+                and alternate.get("previous_session_date") == previous_day.isoformat()
+                and alternate.get("target_session_date") == target.isoformat()
+                and alternate.get("price_basis") == "regular_close_normalized_for_split"
+                and provider_family(str(alternate.get("provider_family") or alternate.get("provider")))
+                    not in {"nasdaq", "yahoo"}
+                and close_matches(float(alternate["previous_split_normalized_close"]),
+                                  round_market_display(official_previous,
+                                                       int(alternate["previous_display_decimal_places"])))
+                and close_matches(float(alternate["target_regular_close"]),
+                                  round_market_display(official_target,
+                                                       int(alternate["target_display_decimal_places"])))
+            )
+            if alternate_valid:
+                conflicting_independent, independent = independent, alternate
+            else:
+                conflicting_alternate_history = alternate
+                # A split effective on the *next* session can make a history
+                # vendor adjust only the previous row ahead of time.  Reconcile
+                # a pre-close independent quote only when the official notice,
+                # Yahoo's dated close and prior metadata, and both exchange
+                # history closes agree on the old-share basis.
+                quote_stamp = independent.get("last_regular_quote_timestamp")
+                try:
+                    quote_time = datetime.fromisoformat(str(quote_stamp))
+                    vendor_time = datetime.fromtimestamp(
+                        int(action["regular_market_time"]), timezone.utc
+                    ).astimezone(NY_TZ)
+                    vendor_prior = _numeric(action.get("chart_previous_close"), "vendor prior close")
+                    vendor_target = _numeric(action.get("regular_market_price"), "vendor target close")
+                except (TypeError, ValueError, KeyError, MarketDataError) as exc:
+                    raise MarketDataError(
+                        f"regular-universe {symbol}: missing-prior independent dated pair disagrees"
+                    ) from exc
+                if (future_notice is None
+                        or future_notice["effective_session_date"] != (
+                            target + timedelta(days=1)).isoformat()
+                        or action.get("exchange_timezone_name") != "America/New_York"
+                        or vendor_time.date() != target
+                        or vendor_time.hour != 16 or vendor_time.minute != 0
+                        or quote_time.date() != target
+                        or (quote_time.hour, quote_time.minute) != (15, 59)
+                        or not isinstance(independent.get("last_regular_quote_price"), (int, float))
+                        or not close_matches(independent.get("last_regular_quote_price"),
+                                             independent["target_close"])
+                        or not close_matches(vendor_prior, official_previous)
+                        or not close_matches(vendor_target, official_target)):
+                    raise MarketDataError(
+                        f"regular-universe {symbol}: missing-prior independent dated pair disagrees"
+                    )
+                conflicting_independent, independent = independent, {
+                    "provider": action["provider"],
+                    "provider_family": action["provider_family"],
+                    "session": "regular_close",
+                    "previous_session_date": previous_day.isoformat(),
+                    "target_session_date": target.isoformat(),
+                    "previous_close": vendor_prior,
+                    "target_close": vendor_target,
+                    "regular_market_time": vendor_time.isoformat(),
+                    "source_identifier": action["source_identifier"],
+                    "raw_response_sha256": action["raw_response_sha256"],
+                    "comparison_basis": "official_future_split_and_dated_vendor_close",
+                }
         evidence = {
             "disposition": ("same_class_dated_pair_with_conflicting_quote_reconciled"
                             if conflicting_independent else "same_class_dated_pair_recovers_missing_yahoo_previous"),
@@ -964,6 +1022,10 @@ class NasdaqYahooRegularUniverseProvider:
         }
         if conflicting_independent:
             evidence["conflicting_independent_eod"] = conflicting_independent
+        if conflicting_alternate_history:
+            evidence["conflicting_alternate_history"] = conflicting_alternate_history
+        if future_notice is not None:
+            evidence["future_official_action"] = future_notice
         return {"symbol": symbol, "name": name, "close": official_target,
                 "change_pct": (official_target / official_previous - 1.0) * 100.0,
                 "volume": target_volume, "quote_source_identifier": history_url,
@@ -1414,9 +1476,31 @@ class NasdaqYahooRegularUniverseProvider:
                     )
                     evidence.update(recovery_evidence)
                     return recovered, evidence
-                if symbol not in self.corporate_action_notices:
+                future_notice = None
+                if symbol in self.corporate_action_notices:
+                    notice_url = self.corporate_action_notices[symbol]
+                    try:
+                        validate_notice_url(notice_url)
+                        notice_raw = self.notice_transport(
+                            notice_url, {"User-Agent": "Mozilla/5.0"}
+                        )
+                        parsed_notice = parse_exchange_split_notice(
+                            notice_raw, notice_url, symbol
+                        )
+                    except ValueError as exc:
+                        raise MarketDataError(
+                            f"regular-universe {symbol}: invalid split notice: {exc}"
+                        ) from exc
+                    if parsed_notice["effective_session_date"] > target.isoformat():
+                        future_notice = {
+                            **parsed_notice,
+                            "source_identifier": notice_url,
+                            "raw_response_sha256": hashlib.sha256(notice_raw).hexdigest(),
+                        }
+                if symbol not in self.corporate_action_notices or future_notice is not None:
                     recovered, recovery_evidence = self._recover_no_action_missing_previous(
                         symbol, name, target, target_bar, data, history_url, history_raw, dated_rows,
+                        future_notice,
                     )
                 else:
                     recovered, recovery_evidence = self._recover_split_missing_previous(symbol, target, target_bar)

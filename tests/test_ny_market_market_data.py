@@ -390,6 +390,110 @@ def test_regular_universe_recovers_missing_prior_without_applying_future_split()
     assert evidence["conflicting_independent_eod"]["target_close"] == 0.5
 
 
+def test_regular_universe_future_split_does_not_turn_preclose_quote_into_close():
+    target = date(2026, 12, 1)
+    stamp = int(datetime(2026, 12, 1, 21, 0, 1, tzinfo=timezone.utc).timestamp())
+    future = int(datetime(2026, 12, 2, 14, 30, tzinfo=timezone.utc).timestamp())
+    name = "60 Degrees Pharmaceuticals, Inc. Common Stock"
+    yahoo = json.dumps({"chart": {"result": [{"meta": {
+        "symbol": "SXTP", "dataGranularity": "1d",
+        "exchangeTimezoneName": "America/New_York",
+    }, "timestamp": [stamp], "indicators": {"quote": [{
+        "close": [0.361], "volume": [870230],
+    }]}}], "error": None}}).encode()
+    actions = json.dumps({"chart": {"result": [{"meta": {
+        "symbol": "SXTP", "chartPreviousClose": 0.3181,
+        "regularMarketPrice": 0.361, "regularMarketTime": stamp,
+        "exchangeTimezoneName": "America/New_York",
+    }, "events": {"splits": {str(future): {
+        "date": future, "numerator": 1, "denominator": 7,
+    }}}}], "error": None}}).encode()
+    info = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "SXTP", "companyName": name, "exchange": "NASDAQ-CM",
+        "primaryData": {"lastTradeTimestamp": "Dec 1, 2026",
+                        "lastSalePrice": "$0.361"}, "secondaryData": None,
+    }}).encode()
+    history = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "SXTP", "tradesTable": {"rows": [
+            {"date": "12/01/2026", "close": "$0.361", "volume": "870,230"},
+            {"date": "11/30/2026", "close": "$0.3181", "volume": "206,364"},
+        ]},
+    }}).encode()
+    page_url = "https://chartexchange.com/symbol/nasdaq-sxtp/historical/"
+    page = f'''<html><head><title>SXTP Historical Prices | ChartExchange</title>
+<link rel="canonical" href="{page_url}"/></head><body><table>
+<tr><td>Date ( EST )</td><td>Open</td><td>High</td><td>Low</td><td>Close</td><td>Change</td></tr>
+<tr><td>2026-12-01</td><td>0.2950</td><td>0.3825</td><td>0.2603</td><td>0.3700</td><td>+16.316%</td></tr>
+<tr><td>2026-11-30</td><td>0.3310</td><td>0.3439</td><td>0.3100</td><td>0.3181</td><td>-7.259%</td></tr>
+</table><script>regDate\\":\\"2026-12-01 15:59:50\\" xxx initialPrice\\":0.37</script></body></html>'''.encode()
+    notice_url = "https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-886"
+    notice = (b"<html><body>60 Degrees Pharmaceuticals, Inc. (SXTP) will effect "
+              b"a one-for-seven (1-7) reverse split of its Common Stock. "
+              b"The reverse stock split will become effective on Wednesday, "
+              b"December 2, 2026.</body></html>")
+
+    class AdjustedHistory:
+        def fetch_pair(self, symbol, previous_day, target_day):
+            assert (symbol, previous_day, target_day) == (
+                "SXTP", date(2026, 11, 30), target
+            )
+            return {"provider_family": "s_p_global",
+                    "price_basis": "regular_close_normalized_for_split",
+                    "previous_session_date": previous_day.isoformat(),
+                    "target_session_date": target.isoformat(),
+                    "previous_split_normalized_close": 2.23,
+                    "target_regular_close": 0.36,
+                    "previous_display_decimal_places": 2,
+                    "target_display_decimal_places": 2}
+
+    def transport(url, _headers):
+        return (info if "/info?" in url else history if "/historical?" in url
+                else page if "chartexchange.com" in url
+                else actions if "events=div" in url else yahoo)
+
+    provider = NasdaqYahooRegularUniverseProvider(
+        transport=transport, corporate_action_notices={"SXTP": notice_url},
+        notice_transport=lambda *_: notice,
+        split_history_provider=AdjustedHistory(),
+    )
+    recovered, evidence = provider._verify_missing("SXTP", name, target)
+    assert recovered["close"] == 0.361
+    assert recovered["change_pct"] == pytest.approx((0.361 / 0.3181 - 1) * 100)
+    assert evidence["future_official_action"]["effective_session_date"] == "2026-12-02"
+    assert evidence["conflicting_independent_eod"]["target_close"] == 0.37
+    assert evidence["conflicting_alternate_history"]["previous_split_normalized_close"] == 2.23
+    assert evidence["independent_source_identifier"].startswith(
+        "https://query1.finance.yahoo.com/"
+    )
+
+    wrong_ratio = actions.replace(b'"denominator": 7', b'"denominator": 8')
+    wrong_vendor = NasdaqYahooRegularUniverseProvider(
+        transport=lambda url, headers: wrong_ratio if "events=div" in url
+        else transport(url, headers),
+        corporate_action_notices={"SXTP": notice_url},
+        notice_transport=lambda *_: notice,
+        split_history_provider=AdjustedHistory(),
+    )
+    with pytest.raises(MarketDataError, match="future split notice/vendor conflict"):
+        wrong_vendor._verify_missing("SXTP", name, target)
+
+    without_notice = NasdaqYahooRegularUniverseProvider(
+        transport=transport, split_history_provider=AdjustedHistory(),
+    )
+    with pytest.raises(MarketDataError, match="independent dated pair disagrees"):
+        without_notice._verify_missing("SXTP", name, target)
+    late_page = page.replace(b"15:59:50", b"16:00:00")
+    late_quote = NasdaqYahooRegularUniverseProvider(
+        transport=lambda url, headers: late_page if "chartexchange.com" in url
+        else transport(url, headers),
+        corporate_action_notices={"SXTP": notice_url},
+        notice_transport=lambda *_: notice,
+        split_history_provider=AdjustedHistory(),
+    )
+    with pytest.raises(MarketDataError, match="independent dated pair disagrees"):
+        late_quote._verify_missing("SXTP", name, target)
+
+
 def test_regular_universe_recovers_missing_vendor_prior_after_prior_day_split():
     target = date(2026, 11, 23)
     stamp = int(datetime(2026, 11, 23, 21, tzinfo=timezone.utc).timestamp())
