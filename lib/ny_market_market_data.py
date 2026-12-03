@@ -1604,6 +1604,62 @@ class NasdaqYahooRegularUniverseProvider:
                          "date_only_quote_close": primary_close})
         return None, evidence
 
+    def _verified_first_trading_candidate(
+        self, symbol: str, target: date, target_close: float,
+    ) -> dict[str, Any] | None:
+        entry = self.corporate_action_evidence.get(symbol)
+        if not entry or entry.get("event_type") != "new_listing":
+            return None
+        action = verify_corporate_action_evidence(
+            symbol, entry, transport=self.notice_transport,
+        )
+        if (action["effective_session_date"] != target.isoformat()
+                or not action["exchange"].upper().startswith("NASDAQ")
+                or not action.get("date_confirmation_sha256")):
+            raise MarketDataError(
+                f"regular-universe {symbol}: first trade date or exchange disagrees"
+            )
+        url = (f"https://api.nasdaq.com/api/quote/{quote(symbol, safe='')}/historical?"
+               + urlencode({"assetclass": "stocks",
+                            "fromdate": (target - timedelta(days=35)).isoformat(),
+                            "todate": (target + timedelta(days=1)).isoformat(),
+                            "limit": 5000}))
+        raw = self.transport(url, {"User-Agent": "Mozilla/5.0",
+                                   "Accept": "application/json",
+                                   "Origin": "https://www.nasdaq.com"})
+        payload = _raw_json(raw, self.name)
+        data = payload.get("data") or {}
+        rows = (data.get("tradesTable") or {}).get("rows")
+        if (payload.get("status", {}).get("rCode") != 200
+                or data.get("symbol") != symbol or not isinstance(rows, list)):
+            raise MarketDataError(f"regular-universe {symbol}: first trade history unavailable")
+        dated = []
+        for row in rows:
+            try:
+                day = datetime.strptime(str(row.get("date")), "%m/%d/%Y").date()
+            except ValueError:
+                continue
+            dated.append((day, row))
+        target_rows = [row for day, row in dated if day == target]
+        if (len(target_rows) != 1 or any(day < target for day, _ in dated)
+                or not close_matches(
+                    _numeric(target_rows[0].get("close"), "first trade close"),
+                    target_close,
+                )
+                or (_numeric(target_rows[0].get("volume"), "first trade volume", nullable=True)
+                    or 0) <= 0):
+            raise MarketDataError(
+                f"regular-universe {symbol}: first trade dated history disagrees"
+            )
+        return {
+            "symbol": symbol,
+            "disposition": "first_trading_session_no_comparable_prior",
+            "official_action": action,
+            "official_target_close": target_close,
+            "official_history_source_identifier": url,
+            "official_history_raw_response_sha256": hashlib.sha256(raw).hexdigest(),
+        }
+
     def _official_previous(self, symbol: str, target: date,
                            target_close: float | None = None) -> tuple[date, float, dict[str, Any]]:
         if symbol in self.corporate_action_notices:
@@ -1685,8 +1741,19 @@ class NasdaqYahooRegularUniverseProvider:
                                                   target_session_date),
                 discovery_top,
             ))
+        first_trading_sessions = {}
+        for discovered, (official, _) in zip(discovery_top, top_official):
+            if official is not None:
+                first_trade = self._verified_first_trading_candidate(
+                    discovered["symbol"], target_session_date, float(official["close"]),
+                )
+                if first_trade is not None:
+                    first_trading_sessions[discovered["symbol"]] = first_trade
+        if len(discovery_top) - len(first_trading_sessions) < 20:
+            raise MarketDataError("regular-universe has too few comparable ranked candidates")
         nasdaq_top = [item for item, (_, evidence) in zip(discovery_top, top_official)
-                      if evidence["primary_exchange"].upper().startswith("NASDAQ")]
+                      if evidence["primary_exchange"].upper().startswith("NASDAQ")
+                      and item["symbol"] not in first_trading_sessions]
         with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
             official_prior = dict(zip(
                 (item["symbol"] for item in nasdaq_top),
@@ -1695,6 +1762,8 @@ class NasdaqYahooRegularUniverseProvider:
             ))
         official_by_symbol = {}
         for discovered, (official, evidence) in zip(discovery_top, top_official):
+            if discovered["symbol"] in first_trading_sessions:
+                continue
             if official is None:
                 raise MarketDataError(f"regular-universe top candidate {discovered['symbol']} lacks a dated close")
             if discovered["symbol"] in official_prior:
@@ -1726,6 +1795,8 @@ class NasdaqYahooRegularUniverseProvider:
             evidence["official_target_close"] = official["close"]
         rows = []
         for quote_row in quotes:
+            if quote_row["symbol"] in first_trading_sessions:
+                continue
             quote_row = official_by_symbol.get(quote_row["symbol"], quote_row)
             row = eligible[quote_row["symbol"]]
             rows.append({"symbol": quote_row["symbol"], "name": row["name"],
@@ -1742,7 +1813,10 @@ class NasdaqYahooRegularUniverseProvider:
         return {"provider": self.name, "source_identifier": listing["source_identifier"],
                 "retrieved_at": self.now().astimezone(timezone.utc).isoformat(timespec="seconds"),
                 "raw_response_sha256": listing["raw_response_sha256"], "rows": rows,
-                "universe_evidence": {"eligible_count": len(symbols), "quoted_count": len(quotes),
+                "universe_evidence": {"eligible_count": len(symbols), "quoted_count": len(rows),
+                                      "excluded_first_trading_sessions": list(
+                                          first_trading_sessions.values()
+                                      ),
                                       "listing_directory_files": listing.get("directory_files", []),
                                       "spark_batches": [item for _, item in results],
                                       "missing_quote_audit": [item for _, item in verified_missing],
@@ -1895,7 +1969,36 @@ def verify_corporate_action_evidence(
             "COMPLETES NASDAQ LISTING", "TRADING ON THE NASDAQ",
         )
     ):
-        raise MarketDataError(f"Top20 {ticker}: source does not confirm new listing")
+        # A Form 8-A can describe an approved listing as commencing "on or
+        # about" a date.  That is not an exact first-trade date.  Require the
+        # exchange's named issue and exact First Trade Date in addition.
+        confirmation_url = str(entry.get("date_confirmation_url") or "")
+        confirmation = urlsplit(confirmation_url)
+        issuer_name = str(entry.get("issuer_name") or "").strip()
+        if (confirmation.scheme != "https"
+                or confirmation.hostname != "www.nasdaqtrader.com"
+                or confirmation.path != "/TraderNews.aspx"
+                or confirmation.username or confirmation.password
+                or not issuer_name
+                or issuer_name.upper() not in upper
+                or "APPROVED FOR LISTING" not in upper
+                or "COMMENCING ON OR ABOUT" not in upper):
+            raise MarketDataError(f"Top20 {ticker}: source does not confirm new listing")
+        confirmation_raw = transport(confirmation_url, {"User-Agent": "Mozilla/5.0"})
+        confirmation_text = " ".join(BeautifulSoup(
+            confirmation_raw, "html.parser",
+        ).get_text(" ", strip=True).split()).upper()
+        if (not re.search(
+                rf"COMPANY NAME/ISSUE:\s*{re.escape(issuer_name.upper())}\s+COMMON STOCK"
+                rf".*?SYMBOL:\s*{re.escape(ticker.upper())}\s+FIRST TRADE DATE:\s*"
+                rf"{re.escape(effective_text)}\b",
+                confirmation_text,
+            )):
+            raise MarketDataError(f"Top20 {ticker}: exchange first trade date disagrees")
+        date_confirmation = {
+            "date_confirmation_url": confirmation_url,
+            "date_confirmation_sha256": hashlib.sha256(confirmation_raw).hexdigest(),
+        }
     if event_type in {"reverse_split", "forward_split"}:
         try:
             new_shares = int(entry["new_shares"])

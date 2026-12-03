@@ -3419,6 +3419,39 @@ def test_new_listing_date_can_be_corroborated_by_official_nasdaq_event():
     assert verified["date_confirmation_sha256"] == hashlib.sha256(event).hexdigest()
 
 
+def test_first_trading_session_requires_exchange_date_and_no_prior_regular_row():
+    sec = (b"Ace Green Holdings, Inc. AGXI securities approved for listing on the "
+           b"Nasdaq Global Market commencing on or about December 2, 2026")
+    notice = (b"<p>Company Name/Issue: Ace Green Holdings, Inc. Common Stock "
+              b"Symbol: AGXI First Trade Date: December 2, 2026</p>")
+    history = {"status": {"rCode": 200}, "data": {"symbol": "AGXI", "tradesTable": {
+        "rows": [{"date": "12/02/2026", "close": "$33.45", "volume": "15,822"}],
+    }}}
+    entry = {"event_type": "new_listing", "effective_session_date": "2026-12-02",
+             "exchange": "Nasdaq Global Market", "issuer_name": "Ace Green Holdings, Inc.",
+             "source_url": "https://www.sec.gov/Archives/edgar/data/1/filing.htm",
+             "date_confirmation_url": "https://www.nasdaqtrader.com/TraderNews.aspx?id=test"}
+    def source(url, _headers):
+        return sec if "sec.gov" in url else notice
+    provider = NasdaqYahooRegularUniverseProvider(
+        transport=lambda *_: json.dumps(history).encode(), notice_transport=source,
+        corporate_action_evidence={"AGXI": entry},
+    )
+    verified = provider._verified_first_trading_candidate("AGXI", date(2026, 12, 2), 33.45)
+    assert verified["disposition"] == "first_trading_session_no_comparable_prior"
+    assert verified["official_action"]["date_confirmation_sha256"] == hashlib.sha256(notice).hexdigest()
+    history["data"]["tradesTable"]["rows"].append(
+        {"date": "12/01/2026", "close": "$9.50", "volume": "0"})
+    with pytest.raises(MarketDataError, match="first trade dated history disagrees"):
+        provider._verified_first_trading_candidate("AGXI", date(2026, 12, 2), 33.45)
+    with pytest.raises(MarketDataError, match="exchange first trade date disagrees"):
+        verify_corporate_action_evidence(
+            "AGXI", entry,
+            transport=lambda url, headers: sec if "sec.gov" in url
+            else notice.replace(b"December 2", b"December 3"),
+        )
+
+
 def test_sec_fractional_reverse_split_ratio_is_verified_exactly():
     sec = (b"DDC NYSE American Reverse Share Split effective November 30, 2026 "
            b"at a ratio of 1-for-7.99. Every 7.99 Class A ordinary shares "
