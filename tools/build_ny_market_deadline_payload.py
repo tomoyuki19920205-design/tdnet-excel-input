@@ -35,9 +35,17 @@ def _current_market_gaps(packet, resolution):
         if hashlib.sha256(path.read_bytes()).hexdigest()!=item.get('sha256'):
             raise ValueError('market blocker resolution evidence hash mismatch')
     candidate=json.loads(Path(resolution['candidate_path']).read_text(encoding='utf-8-sig'))
+    candidate_ranks=[row.get('rank') for row in candidate.get('top_gainers_20') or []]
+    verified_price_candidate=candidate_ranks==list(range(1,21))
+    newer_provisional_blocker=(
+        candidate.get('quality_status')=='provisional'
+        and candidate.get('ranking_status')=='unconfirmed'
+        and candidate_ranks==[]
+        and candidate.get('unresolved_items')==new
+    )
     if (hashlib.sha256(Path(resolution['candidate_path']).read_bytes()).hexdigest()!=resolution.get('candidate_sha256')
             or candidate.get('market_session_date')!=packet.get('market_session_date')
-            or [row.get('rank') for row in candidate.get('top_gainers_20') or []]!=list(range(1,21))):
+            or not (verified_price_candidate or newer_provisional_blocker)):
         raise ValueError('verified price candidate does not match the market session')
     for item in new:
         if not isinstance(item,dict) or not isinstance(item.get('field'),str) or not item['field'].strip() or not isinstance(item.get('reason'),str) or not item['reason'].strip():

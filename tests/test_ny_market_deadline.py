@@ -89,6 +89,34 @@ def test_resolved_archived_blocker_is_replaced_only_with_matching_evidence(tmp_p
         build_deadline(*args,resolution)
 
 
+def test_repaired_provisional_packet_can_replace_a_stale_blocker_without_confirming_rank(tmp_path):
+    packet=_synthetic_packet()
+    old={'field':'純粋上昇率Top20','reason':'旧銘柄の価格が未確認'}
+    current={'field':'純粋上昇率Top20','reason':'別銘柄の独立価格ペアが未確認'}
+    packet.update(quality_status='provisional',unresolved_items=[old])
+    candidate=tmp_path/'candidate.json'
+    replacement={'market_session_date':packet['market_session_date'],'quality_status':'provisional',
+                 'ranking_status':'unconfirmed','top_gainers_20':[],'unresolved_items':[current]}
+    candidate.write_text(json.dumps(replacement),encoding='utf8')
+    evidence=tmp_path/'repair.json';evidence.write_text('dated official evidence',encoding='utf8')
+    sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
+    resolution={'packet_sha256':market_data_packet_sha256(packet),'superseded_items':[old],
+                'replacement_items':[current],'candidate_path':str(candidate),'candidate_sha256':sha(candidate),
+                'evidence':[{'path':str(evidence),'sha256':sha(evidence)}]}
+    args=(packet,date(2026,9,2),'open',progress(candidates()),[update(tmp_path)],
+          [{'field':'企業調査','reason':'未完了'}])
+    result=build_deadline(*args,resolution)
+    assert result['quality_status']=='provisional'
+    assert result['unresolved_items'][0]==current
+    assert result['canonical_market_data']['unresolved_items']==[old]
+    assert result['canonical_market_data']['top_gainers_20']==[]
+    replacement['unresolved_items']=[{'field':'純粋上昇率Top20','reason':'根拠のない別理由'}]
+    candidate.write_text(json.dumps(replacement),encoding='utf8')
+    resolution['candidate_sha256']=sha(candidate)
+    with pytest.raises(ValueError,match='verified price candidate'):
+        build_deadline(*args,resolution)
+
+
 def test_direct_publish_cannot_shift_historical_cutoff(tmp_path):
     from lib.ny_market import render_provisional_markdown
     result=build_deadline(_synthetic_packet(),date(2026,9,2),'open',progress(candidates()),[update(tmp_path)],
