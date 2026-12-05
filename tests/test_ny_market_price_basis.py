@@ -48,6 +48,27 @@ def test_official_one_for_twenty_numeric_ratio_is_parsed():
     assert (parsed["new_shares"], parsed["old_shares"], parsed["effective_session_date"]) == (1, 20, "2026-10-12")
 
 
+def test_ads_ratio_change_requires_the_split_and_share_ratios_to_agree():
+    template = (
+        "<p>Canaan Inc. (CAN) will effect a one-for-twenty five (1-25) of its "
+        "American Depositary Share and ratio change from one (1) American Depositary "
+        "Share representing fifteen (15) Class A ordinary shares (1:15) to one (1) "
+        "American Depositary Share representing three hundred seventy five (375) "
+        "Class A ordinary shares ({new_ratio}). The ADS ratio change will become "
+        "effective on December 4, 2026. In conjunction with the reverse split, "
+        "the CUSIP number will change to 134748201.</p>"
+    )
+    url = "https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-896"
+    parsed = parse_exchange_split_notice(template.format(new_ratio="1:375").encode(), url, "CAN")
+    assert (parsed["new_shares"], parsed["old_shares"], parsed["effective_session_date"]) == (
+        1, 25, "2026-12-04",
+    )
+    assert previous_on_target_basis(.4, date(2026, 12, 3), date(2026, 12, 4), parsed) == 10
+    assert previous_on_target_basis(10, date(2026, 12, 4), date(2026, 12, 4), parsed) == 10
+    with pytest.raises(ValueError, match="ambiguous"):
+        parse_exchange_split_notice(template.format(new_ratio="1:350").encode(), url, "CAN")
+
+
 def test_forward_split_uses_the_same_effective_date_basis_rule():
     parsed = parse_exchange_split_notice(
         b"<p>Example Ltd. (EXAMPLE) will effect a two-for-one (2-1) stock split of its Common Stock. The stock split will become effective on Tuesday, October 27, 2026.</p>",

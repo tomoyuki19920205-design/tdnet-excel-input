@@ -59,6 +59,29 @@ def parse_exchange_split_notice(raw: bytes, url: str, symbol: str) -> dict:
     pattern = (r"\(" + re.escape(symbol) + r"\) will effect .*?\((\d+(?:\.\d+)?)\s*(?:-\s*for\s*-|[-:])\s*(\d+(?:\.\d+)?)\) (reverse |forward )?(?:stock )?split.*?"
                r"will become effective on (\w+, \w+ \d{1,2}, \d{4})\.")
     found = re.findall(pattern, text, re.I)
+    if not found:
+        # ADS ratio changes can be announced as a reverse split without the
+        # words "reverse split" preceding the effective-date sentence.  The
+        # numeric split must agree with both old and new ADS share ratios.
+        ads = re.findall(
+            r"\(" + re.escape(symbol) + r"\) will effect (.*?) "
+            r"The ADS ratio change will become effective on ((?:\w+, )?\w+ \d{1,2}, \d{4})\.",
+            text, re.I,
+        )
+        if len(ads) == 1:
+            description, effective = ads[0]
+            split = re.findall(r"\((\d+)\s*-\s*(\d+)\)", description)
+            ratios = re.findall(r"\((\d+)\s*:\s*(\d+)\)", description)
+            if (len(split) == 1 and len(ratios) == 2
+                    and "american depositary share" in description.lower()
+                    and "ratio change" in description.lower()):
+                new, old = map(int, split[0])
+                old_ads, old_ordinary = map(int, ratios[0])
+                new_ads, new_ordinary = map(int, ratios[1])
+                if (new > 0 and old > new and old_ads > 0 and new_ads > 0
+                        and Fraction(new_ordinary, new_ads) / Fraction(old_ordinary, old_ads)
+                        == Fraction(old, new)):
+                    found = [(str(new), str(old), "reverse ", effective)]
     if len(found) != 1:
         raise ValueError("split notice symbol, ratio or effective session is ambiguous")
     announced_new, announced_old, direction, effective = found[0]
@@ -75,7 +98,9 @@ def parse_exchange_split_notice(raw: bytes, url: str, symbol: str) -> dict:
         "symbol": symbol, "new_shares": ratio.numerator, "old_shares": ratio.denominator,
         "announced_new_shares": announced_new, "announced_old_shares": announced_old,
         "action_type": "reverse_split" if new_decimal < old_decimal else "forward_split",
-        "effective_session_date": datetime.strptime(effective, "%A, %B %d, %Y").date().isoformat(),
+        "effective_session_date": datetime.strptime(
+            effective, "%A, %B %d, %Y" if effective.count(",") == 2 else "%B %d, %Y",
+        ).date().isoformat(),
         "source_identifier": url, "raw_response_sha256": hashlib.sha256(raw).hexdigest(),
     }
 
