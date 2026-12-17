@@ -307,6 +307,47 @@ def test_regular_universe_recovers_split_day_with_missing_yahoo_previous():
         conflict._verify_missing("EZGO", "EZGO Technologies Ordinary Shares", target)
 
 
+def test_regular_universe_unchanged_label_cannot_hide_dated_traded_move():
+    previous_day, target_day = date(2026, 12, 15), date(2026, 12, 16)
+    stamps = [int(datetime(2026, 12, day, 14, 30, tzinfo=timezone.utc).timestamp())
+              for day in (15, 16)]
+    info = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "CANG", "companyName": "Cango Inc. Class A Ordinary Shares", "exchange": "NYSE",
+        "secondaryData": {"lastSalePrice": "$1.43", "percentageChange": "",
+                          "deltaIndicator": "unch",
+                          "lastTradeTimestamp": "Closed at Dec 16, 2026 4:00 PM ET"},
+    }}).encode()
+    history = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "CANG", "tradesTable": {"rows": [
+            {"date": "12/16/2026", "close": "$1.43", "volume": "7,764,882"},
+            {"date": "12/15/2026", "close": "$1.05", "volume": "191,802"},
+        ]},
+    }}).encode()
+    chart = json.dumps({"chart": {"result": [{
+        "meta": {"symbol": "CANG", "dataGranularity": "1d",
+                 "exchangeTimezoneName": "America/New_York"},
+        "timestamp": stamps, "indicators": {"quote": [{
+            "close": [1.05, 1.43], "volume": [191800, 7695900],
+        }]},
+    }], "error": None}}).encode()
+
+    def transport(url, _headers):
+        return info if "/info?" in url else history if "/historical?" in url else chart
+
+    provider = NasdaqYahooRegularUniverseProvider(transport=transport)
+    quote, evidence = provider._verify_missing("CANG", "Cango Inc. Class A Ordinary Shares", target_day)
+    assert quote["close"] == 1.43
+    assert quote["change_pct"] == pytest.approx((1.43 / 1.05 - 1) * 100)
+    assert evidence["disposition"] == "unchanged_label_overridden_by_dated_traded_pair"
+    assert evidence["previous_session_date"] == previous_day.isoformat()
+    assert evidence["official_history_raw_response_sha256"] == hashlib.sha256(history).hexdigest()
+    with pytest.raises(MarketDataError, match="unchanged label dated pair disagrees"):
+        NasdaqYahooRegularUniverseProvider(
+            transport=lambda url, headers: chart.replace(b"1.43", b"1.42")
+            if "/v8/finance/chart/" in url else transport(url, headers),
+        )._verify_missing("CANG", "Cango Inc. Class A Ordinary Shares", target_day)
+
+
 def test_regular_universe_recovers_missing_prior_without_applying_future_split():
     target = date(2026, 11, 25)
     stamp = int(datetime(2026, 11, 25, 21, tzinfo=timezone.utc).timestamp())

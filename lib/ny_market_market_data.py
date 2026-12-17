@@ -1291,6 +1291,72 @@ class NasdaqYahooRegularUniverseProvider:
             close = _numeric(secondary.get("lastSalePrice"), "official regular last sale")
             pct_text = str(secondary.get("percentageChange") or "").strip()
             if not pct_text and secondary.get("deltaIndicator") == "unch":
+                # Nasdaq's regular quote can say "unch" with no percentage
+                # while its dated history records a traded move. Do not drop
+                # a ranked candidate on that label alone. Require the dated
+                # exchange pair and an exact, same-security vendor daily pair.
+                history_url = (f"https://api.nasdaq.com/api/quote/{quote(symbol, safe='')}/historical?"
+                               + urlencode({"assetclass": "stocks", "fromdate": (target - timedelta(days=10)).isoformat(),
+                                            "todate": (target + timedelta(days=1)).isoformat(), "limit": 5000}))
+                history_raw = self.transport(history_url, {"User-Agent": "Mozilla/5.0", "Accept": "application/json",
+                                                           "Origin": "https://www.nasdaq.com"})
+                history = _raw_json(history_raw, self.name)
+                history_data = history.get("data") or {}
+                rows = (history_data.get("tradesTable") or {}).get("rows")
+                if (history.get("status", {}).get("rCode") != 200
+                        or history_data.get("symbol") != symbol or not isinstance(rows, list)):
+                    raise MarketDataError(f"regular-universe {symbol}: unchanged quote history unavailable")
+                dated = []
+                for row in rows:
+                    try:
+                        day = datetime.strptime(str(row.get("date")), "%m/%d/%Y").date()
+                    except (TypeError, ValueError):
+                        continue
+                    dated.append((day, row))
+                target_rows = [row for day, row in dated if day == target]
+                prior_rows = [(day, row) for day, row in dated if day < target]
+                if len(target_rows) > 1:
+                    raise MarketDataError(f"regular-universe {symbol}: duplicate unchanged-quote history")
+                if target_rows and prior_rows:
+                    previous_day, previous_row = max(prior_rows, key=lambda item: item[0])
+                    official_target = _numeric(target_rows[0].get("close"), "official unchanged target close")
+                    official_previous = _numeric(previous_row.get("close"), "official unchanged prior close")
+                    exact_pair = lambda a, b: abs(a - b) <= max(1e-6, abs(b) * 1e-5)
+                    if not exact_pair(close, official_target):
+                        raise MarketDataError(f"regular-universe {symbol}: unchanged label differs from dated close")
+                    if not exact_pair(official_target, official_previous):
+                        official_volume = _numeric(target_rows[0].get("volume"), "official unchanged target volume", nullable=True)
+                        if (official_volume is None or official_volume <= 0
+                                or symbol in self.corporate_action_notices
+                                or symbol in self.corporate_action_evidence
+                                or not exact_pair(close, official_target)):
+                            raise MarketDataError(f"regular-universe {symbol}: unchanged label conflicts with traded history")
+                        series = YahooChartProvider(transport=self.transport, now=self.now,
+                                                    expected_names={symbol: name}).fetch(
+                            symbol, target - timedelta(days=10), target,
+                        )
+                        vendor_previous, vendor_target = completed_session_pair(series, target)
+                        if (vendor_previous.session_date != previous_day
+                                or not exact_pair(vendor_previous.regular_close, official_previous)
+                                or not exact_pair(vendor_target.regular_close, official_target)
+                                or vendor_target.volume <= 0):
+                            raise MarketDataError(f"regular-universe {symbol}: unchanged label dated pair disagrees")
+                        evidence.update({
+                            "disposition": "unchanged_label_overridden_by_dated_traded_pair",
+                            "official_history_source_identifier": history_url,
+                            "official_history_raw_response_sha256": hashlib.sha256(history_raw).hexdigest(),
+                            "vendor_chart_source_identifier": series.source_identifier,
+                            "vendor_chart_raw_response_sha256": series.raw_response_sha256,
+                            "previous_session_date": previous_day.isoformat(),
+                            "official_previous_close": official_previous,
+                            "official_target_close": official_target,
+                            "official_target_volume": official_volume,
+                            "comparison_basis": "dated_regular_closes_same_security_no_action",
+                        })
+                        return {"symbol": symbol, "name": name, "close": official_target,
+                                "change_pct": (official_target / official_previous - 1.0) * 100.0,
+                                "volume": official_volume, "quote_source_identifier": history_url,
+                                "quote_raw_response_sha256": evidence["official_history_raw_response_sha256"]}, evidence
                 evidence["disposition"] = "official_unchanged_regular_session"
                 return None, evidence
             if not re.fullmatch(r"[+-]?\d+(?:\.\d+)?%", pct_text):
