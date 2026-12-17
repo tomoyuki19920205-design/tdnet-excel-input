@@ -2363,6 +2363,17 @@ def test_non_nasdaq_large_info_history_conflict_uses_exact_primary_pair():
     assert resolved["canonical_previous_close"] == pytest.approx(1.28)
     assert resolved["canonical_target_close"] == pytest.approx(2.12)
     assert resolved["basis_evidence"]["nasdaq_info_close"] == pytest.approx(1.90)
+    rolled_official = {**official, "nls_previous_mismatch": True, "nls_previous_close": 2.12}
+    rolled = resolve_discrepancy(
+        **{**kwargs, "official": rolled_official}, independent_sources=[primary_pair],
+    )
+    assert rolled["canonical_target_close"] == pytest.approx(2.12)
+    assert rolled["basis_evidence"]["nls_target_rollover"] is True
+    with pytest.raises(MarketDataError, match="official historical/NLS previous close mismatch"):
+        resolve_discrepancy(
+            **{**kwargs, "official": {**rolled_official, "nls_previous_close": 2.00}},
+            independent_sources=[primary_pair],
+        )
     with pytest.raises(MarketDataError, match="lacks exact independent primary EOD pair"):
         resolve_discrepancy(**kwargs, independent_sources=[{**primary_pair, "target_close": 2.11}])
 

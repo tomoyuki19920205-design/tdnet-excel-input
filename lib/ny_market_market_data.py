@@ -3445,6 +3445,19 @@ def resolve_discrepancy(
                        or not close_matches(canonical_primary_pair[1], float(conflict["nasdaq_historical_close"]))):
         raise MarketDataError("unresolved Top20 discrepancy: non-Nasdaq info/history conflict lacks exact independent primary EOD pair")
 
+    nls_primary_rollover = (
+        reason == "non_nasdaq_primary_exchange_eod"
+        and conflict is not None
+        and canonical_primary_pair is not None
+        and official.get("nls_previous_mismatch") is True
+        and official.get("nls_previous_close") is not None
+        and abs(float(official["nls_previous_close"]) - canonical_primary_pair[1])
+        <= max(1e-7, canonical_primary_pair[1] * 1e-6)
+    )
+    if nls_primary_rollover:
+        basis_evidence["nls_previous_close"] = official["nls_previous_close"]
+        basis_evidence["nls_target_rollover"] = True
+
     # A large move is still a dated regular-close move when the exchange,
     # daily history, and a separate publisher's rounded pair and reported
     # return agree. The publisher's precision is evidence, not a replacement
@@ -3541,6 +3554,7 @@ def resolve_discrepancy(
         reason == "movers_quote_differs_from_verified_regular_close"
         or (reason == "dated_exchange_history_over_conflicting_info_quote"
             and nls_target_rollover)
+        or nls_primary_rollover
     )
     if (not official_supports or not action_checked or not independent_support or reason is None
             or (official.get("nls_previous_mismatch") and not nls_mismatch_resolved)):
