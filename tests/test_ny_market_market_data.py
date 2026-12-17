@@ -2419,6 +2419,33 @@ def test_nasdaq_info_history_mutation_requires_independent_dated_eod():
     assert resolved["canonical_target_close"] == pytest.approx(2.40)
     assert resolved["basis_evidence"]["vendor_daily_display_rounding_places"] == 2
 
+    # The live NLS previousClose may roll to the dated target close after 4 PM.
+    # It must not veto an independently confirmed historical pair, but an
+    # unrelated NLS value still blocks arbitration.
+    rollover_official = {**official, "nls_previous_mismatch": True, "nls_previous_close": 2.40}
+    rollover = resolve_discrepancy(**{**kwargs, "official": rollover_official}, independent_sources=[{
+        "provider": "captured_end_of_day_quote", "provider_family": "chartexchange",
+        "session": "regular_close", "target_session_date": "2026-11-10",
+        "previous_close": 1.395, "target_close": 2.40,
+        "primary_exchange": "NASDAQ", "display_decimal_places": 4,
+        "source_identifier": "https://chartexchange.com/symbol/nasdaq-ttec/historical/",
+        "raw_response_sha256": "b" * 64,
+    }])
+    assert rollover["discrepancy_reason"] == "dated_exchange_history_over_conflicting_info_quote"
+    assert rollover["basis_evidence"]["nls_target_rollover"] is True
+    with pytest.raises(MarketDataError, match="official historical/NLS previous close mismatch"):
+        resolve_discrepancy(
+            **{**kwargs, "official": {**rollover_official, "nls_previous_close": 2.30}},
+            independent_sources=[{
+                "provider": "captured_end_of_day_quote", "provider_family": "chartexchange",
+                "session": "regular_close", "target_session_date": "2026-11-10",
+                "previous_close": 1.395, "target_close": 2.40,
+                "primary_exchange": "NASDAQ", "display_decimal_places": 4,
+                "source_identifier": "https://chartexchange.com/symbol/nasdaq-ttec/historical/",
+                "raw_response_sha256": "b" * 64,
+            }],
+        )
+
 
 def test_next_day_movers_quote_overrides_secondary_boundary_only_with_dated_eod():
     kwargs = dict(

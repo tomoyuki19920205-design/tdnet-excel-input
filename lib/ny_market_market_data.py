@@ -3390,6 +3390,17 @@ def resolve_discrepancy(
             }
 
     conflict = official.get("info_historical_conflict")
+    # NLS is a live feed. During the target day's extended session its
+    # previousClose can already be the target day's dated 4 PM close. Keep the
+    # mismatch visible, and accept that rollover only when a separate dated
+    # publisher confirms the exchange's exact previous/target pair below.
+    nls_target_rollover = (
+        official.get("nls_previous_mismatch") is True
+        and official.get("nls_previous_close") is not None
+        and official.get("target_close_source") == "nasdaq_historical"
+        and abs(float(official["nls_previous_close"]) - official_target)
+        <= max(1e-7, official_target * 1e-6)
+    )
     if conflict and str(conflict["primary_exchange"]).startswith("NASDAQ"):
         dated_nasdaq_eod = [source for source in independent_sources if (
             provider_family(str(source.get("provider_family") or source.get("provider") or ""))
@@ -3423,6 +3434,8 @@ def resolve_discrepancy(
             "vendor_daily_target_close": historical_target_close,
             "vendor_daily_display_rounding_places": vendor_rounding_places,
             "independent_dated_eod": dated_nasdaq_eod,
+            "nls_previous_close": official.get("nls_previous_close"),
+            "nls_target_rollover": nls_target_rollover,
             "previous_discrepancy_classification": prior_classification,
             "comparison_basis": "dated_nasdaq_historical_regular_close",
         }
@@ -3524,8 +3537,13 @@ def resolve_discrepancy(
                 "comparison_basis": "dated_official_regular_close_over_cent_rounded_discovery",
             }
 
+    nls_mismatch_resolved = (
+        reason == "movers_quote_differs_from_verified_regular_close"
+        or (reason == "dated_exchange_history_over_conflicting_info_quote"
+            and nls_target_rollover)
+    )
     if (not official_supports or not action_checked or not independent_support or reason is None
-            or (official.get("nls_previous_mismatch") and reason != "movers_quote_differs_from_verified_regular_close")):
+            or (official.get("nls_previous_mismatch") and not nls_mismatch_resolved)):
         problems = []
         if not official_supports:
             problems.append(
@@ -3539,7 +3557,7 @@ def resolve_discrepancy(
             problems.append("no independent supporting source")
         if reason is None:
             problems.append("provider discrepancy reason is unresolved")
-        if official.get("nls_previous_mismatch") and reason != "movers_quote_differs_from_verified_regular_close":
+        if official.get("nls_previous_mismatch") and not nls_mismatch_resolved:
             problems.append("official historical/NLS previous close mismatch is unresolved")
         raise MarketDataError("unresolved Top20 discrepancy: " + "; ".join(problems))
 
