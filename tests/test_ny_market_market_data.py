@@ -341,6 +341,15 @@ def test_regular_universe_unchanged_label_cannot_hide_dated_traded_move():
     assert evidence["disposition"] == "unchanged_label_overridden_by_dated_traded_pair"
     assert evidence["previous_session_date"] == previous_day.isoformat()
     assert evidence["official_history_raw_response_sha256"] == hashlib.sha256(history).hexdigest()
+    zero_history = history.replace(b'"close": "$1.43", "volume": "7,764,882"',
+                                   b'"close": "$1.05", "volume": "N/A"')
+    zero_quote, zero_evidence = NasdaqYahooRegularUniverseProvider(
+        transport=lambda url, headers: zero_history if "/historical?" in url
+        else transport(url, headers),
+    )._verify_missing("CANG", "Cango Inc. Class A Ordinary Shares", target_day)
+    assert zero_quote["change_pct"] == 0.0
+    assert zero_quote["volume"] is None
+    assert zero_evidence["disposition"] == "unchanged_label_dated_zero_change_not_no_trade"
     with pytest.raises(MarketDataError, match="unchanged label dated pair disagrees"):
         NasdaqYahooRegularUniverseProvider(
             transport=lambda url, headers: chart.replace(b"1.43", b"1.42")

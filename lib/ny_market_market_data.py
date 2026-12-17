@@ -1322,8 +1322,6 @@ class NasdaqYahooRegularUniverseProvider:
                     official_target = _numeric(target_rows[0].get("close"), "official unchanged target close")
                     official_previous = _numeric(previous_row.get("close"), "official unchanged prior close")
                     exact_pair = lambda a, b: abs(a - b) <= max(1e-6, abs(b) * 1e-5)
-                    if not exact_pair(close, official_target):
-                        raise MarketDataError(f"regular-universe {symbol}: unchanged label differs from dated close")
                     if not exact_pair(official_target, official_previous):
                         official_volume = _numeric(target_rows[0].get("volume"), "official unchanged target volume", nullable=True)
                         if (official_volume is None or official_volume <= 0
@@ -1357,6 +1355,21 @@ class NasdaqYahooRegularUniverseProvider:
                                 "change_pct": (official_target / official_previous - 1.0) * 100.0,
                                 "volume": official_volume, "quote_source_identifier": history_url,
                                 "quote_raw_response_sha256": evidence["official_history_raw_response_sha256"]}, evidence
+                    evidence.update({
+                        "disposition": "unchanged_label_dated_zero_change_not_no_trade",
+                        "official_history_source_identifier": history_url,
+                        "official_history_raw_response_sha256": hashlib.sha256(history_raw).hexdigest(),
+                        "previous_session_date": previous_day.isoformat(),
+                        "official_previous_close": official_previous,
+                        "official_target_close": official_target,
+                        "official_target_volume": target_rows[0].get("volume"),
+                        "comparison_basis": "dated_regular_closes_zero_change_trade_status_unasserted",
+                    })
+                    return {"symbol": symbol, "name": name, "close": official_target,
+                            "change_pct": 0.0,
+                            "volume": _numeric(target_rows[0].get("volume"), "official unchanged target volume", nullable=True),
+                            "quote_source_identifier": history_url,
+                            "quote_raw_response_sha256": evidence["official_history_raw_response_sha256"]}, evidence
                 evidence["disposition"] = "official_unchanged_regular_session"
                 return None, evidence
             if not re.fullmatch(r"[+-]?\d+(?:\.\d+)?%", pct_text):
