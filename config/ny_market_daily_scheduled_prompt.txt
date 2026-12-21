@@ -135,6 +135,8 @@ Scheduled Task自身を停止、無効化、削除、完了扱いにする操作
 
 現在の登録済みプロジェクトで許可された保存先は `C:/Users/takuy/tdnet-production` と `C:/Users/takuy/tdnet-excel-input`。一時packet・payload・evidence・NY専用inbox・worker状態は `C:/Users/takuy/tdnet-production/state/data/ny_market_work` または明示したNY専用inbox/workerへ作る。NYコードは絶対パスで読み取り実行し、コード側へ書かない。対象NY営業日が2026-10-23なら確認済みの新規上場資料 `C:/Users/takuy/tdnet-production/state/data/ny_market_work/ny-2026-10-23-actions.json` をbuilderの `--corporate-action-evidence` に渡す。他の日付には流用しない。マウス・キーボード・画面・ウィンドウ・クリップボード操作は一切しない。
 
+同日の再実行では、packet・payload・readback audit・run auditの出力名に今回の実開始時刻など一意のrun識別子を含める。前回のpublish/helperを複製する場合は、実行前に全出力パスを列挙して前回のreadback audit等を指していないことを確認する。既存の証拠・監査ファイルは上書きせず、新しいファイル名に保存してpathとSHA-256をcheckpointへ追加する。誤上書きを検出した場合は旧hashと新hash、影響したファイル、保存本文への影響を別の監査記録に残し、旧原本を復元できたものとして扱わない。
+
 未公開候補packetが検証に失敗した場合は、元packet、停止記録、取得済みのraw証拠を保持し、生成側の取得・算定処理を修正して別名の新版を生成・再検証する。本文生成側は検証済みpacketを変更しない。Productionのreport/run/Viewerと検証済み本文が完全一致する成功日付は再生成・重複登録しない。
 
 ## 配信の完了判定と費用上限
