@@ -392,6 +392,7 @@ def fetch_all_or_fallback(
     start_date: date,
     end_date: date,
     *, required_session_date: date | None = None,
+    required_previous_on_or_after: date | None = None,
 ) -> BatchResult:
     """Fetch the complete group from one provider; never mix providers."""
     requested = tuple(symbols)
@@ -404,6 +405,14 @@ def fetch_all_or_fallback(
                 fetched[symbol] = provider.fetch(symbol, start_date, end_date)
                 if required_session_date and not any(bar.session_date == required_session_date for bar in fetched[symbol].bars):
                     errors.append(f"{symbol}: required target session {required_session_date} missing")
+                if required_previous_on_or_after is not None:
+                    prior = [bar.session_date for bar in fetched[symbol].bars
+                             if bar.session_date < end_date]
+                    if not prior or max(prior) < required_previous_on_or_after:
+                        errors.append(
+                            f"{symbol}: previous session on or after "
+                            f"{required_previous_on_or_after} missing"
+                        )
             except Exception as exc:
                 errors.append(f"{symbol}: {exc}")
         if not errors and len(fetched) == len(requested):
@@ -464,9 +473,12 @@ def build_index_sector_snapshot(
     providers: Iterable[HistoricalProvider],
     target_session_date: date,
 ) -> dict[str, Any]:
+    providers = tuple(providers)
     all_symbols = tuple(INDEX_SYMBOLS.values()) + tuple(SECTOR_NAMES)
-    # Narrow window matches the audited successful path. Expand only when the
-    # immediately prior calendar day is not a completed session.
+    # Try every provider for the immediately prior calendar day before widening
+    # the window. A stale host can have the target bar but omit yesterday's bar.
+    # On weekends and holidays, all providers fail the narrow window and the
+    # completed-session search widens without assuming a trading day.
     starts = (target_session_date - timedelta(days=1), target_session_date - timedelta(days=10))
     last_error: Exception | None = None
     for start_date in starts:
@@ -474,6 +486,7 @@ def build_index_sector_snapshot(
             batch = fetch_all_or_fallback(
                 providers, all_symbols, start_date, target_session_date,
                 required_session_date=target_session_date,
+                required_previous_on_or_after=start_date,
             )
             pairs = {
                 symbol: completed_session_pair(series, target_session_date)

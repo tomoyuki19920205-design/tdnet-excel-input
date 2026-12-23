@@ -2630,6 +2630,43 @@ def test_missing_target_session_fails_closed():
         build_index_sector_snapshot([provider], date(2026, 9, 1))
 
 
+def test_index_sector_uses_fresh_provider_before_widening_past_missing_weekday():
+    class DatedProvider:
+        def __init__(self, name, previous_day):
+            self.name, self.previous_day, self.calls = name, previous_day, []
+
+        def fetch(self, symbol, start_date, end_date):
+            self.calls.append((symbol, start_date))
+            days = (self.previous_day, end_date)
+            included = tuple(day for day in days if start_date <= day <= end_date)
+            return series(symbol, closes=tuple(100.0 for _ in included),
+                          days=included, provider=self.name)
+
+    stale = DatedProvider("query1", date(2026, 12, 21))
+    fresh = DatedProvider("query2", date(2026, 12, 22))
+    snapshot = build_index_sector_snapshot((provider for provider in (stale, fresh)),
+                                           date(2026, 12, 23))
+    assert snapshot["source"]["name"] == "query2"
+    assert {row["previous_session_date"] for row in
+            snapshot["indexes"] + snapshot["sectors"]} == {"2026-12-22"}
+    assert all(start == date(2026, 12, 22) for _, start in stale.calls + fresh.calls)
+
+
+def test_index_sector_expands_after_weekend_or_holiday_gap():
+    class HolidayProvider:
+        name = "query1"
+
+        def fetch(self, symbol, start_date, end_date):
+            days = tuple(day for day in (date(2026, 7, 2), end_date)
+                         if start_date <= day <= end_date)
+            return series(symbol, closes=tuple(100.0 for _ in days), days=days,
+                          provider=self.name)
+
+    snapshot = build_index_sector_snapshot([HolidayProvider()], date(2026, 7, 6))
+    assert {row["previous_session_date"] for row in
+            snapshot["indexes"] + snapshot["sectors"]} == {"2026-07-02"}
+
+
 class FakeProvider:
     def __init__(self, name, fail=()):
         self.name, self.fail, self.calls = name, set(fail), []
