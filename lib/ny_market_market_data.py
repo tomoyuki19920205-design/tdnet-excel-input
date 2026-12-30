@@ -2043,9 +2043,14 @@ class StockAnalysisHistoricalCloseProvider:
                     if day == target_session:
                         for field, index in trade_indexes.items():
                             if len(cells) > index:
-                                target_trade[field.lower()] = parse_market_numeric_token(
-                                    cells[index].get_text(" ", strip=True), f"dated {field.lower()}",
-                                )
+                                try:
+                                    target_trade[field.lower()] = parse_market_numeric_token(
+                                        cells[index].get_text(" ", strip=True), f"dated {field.lower()}",
+                                    )
+                                except MarketDataError:
+                                    # Other callers only require the close pair. The
+                                    # unchanged-quote fallback rejects missing trade data.
+                                    target_trade[field.lower()] = None
         if set(values) != {previous_session, target_session}:
             raise MarketDataError(f"StockAnalysis {symbol}: required historical sessions missing")
         decimal_places = {}

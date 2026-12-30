@@ -2266,6 +2266,12 @@ def test_stockanalysis_dated_history_preserves_close_display_precision():
     assert pair["target_raw_close"] == "$0.93"
     assert pair["previous_display_decimal_places"] == pair["target_display_decimal_places"] == 2
     assert pair["reported_change_raw"] == "31.61%"
+    sparse = html.replace(b"<th>Change</th>", b"<th>Change</th><th>Volume</th>")
+    sparse = sparse.replace(b"<td>31.61%</td>", b"<td>31.61%</td><td>-</td>")
+    sparse_pair = StockAnalysisHistoricalCloseProvider(transport=lambda *_: sparse).fetch_pair(
+        "SCKT", date(2026, 10, 2), date(2026, 10, 5),
+    )
+    assert sparse_pair["target_volume"] is None
 
 
 def test_nasdaq_official_close_uses_dated_historical_row_when_info_date_is_stale():
