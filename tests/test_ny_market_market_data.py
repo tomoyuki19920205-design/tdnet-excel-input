@@ -357,6 +357,76 @@ def test_regular_universe_unchanged_label_cannot_hide_dated_traded_move():
         )._verify_missing("CANG", "Cango Inc. Class A Ordinary Shares", target_day)
 
 
+def test_regular_universe_empty_official_history_needs_independent_traded_pair():
+    previous_day, target_day = date(2026, 12, 28), date(2026, 12, 29)
+    info = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": "MOG.B", "companyName": "Moog Inc. Class B Common Stock", "exchange": "NYSE",
+        "secondaryData": {"lastSalePrice": "$344.18", "percentageChange": "",
+                          "deltaIndicator": "unch",
+                          "lastTradeTimestamp": "Closed at Dec 29, 2026 4:00 PM ET"},
+    }}).encode()
+    history = json.dumps({"status": {"rCode": 200}, "data": {
+        "symbol": None, "totalRecords": 0, "tradesTable": None,
+    }}).encode()
+    stamps = [int(datetime(2026, 12, day, 21, tzinfo=timezone.utc).timestamp())
+              for day in (28, 29)]
+    chart = json.dumps({"chart": {"result": [{
+        "meta": {"symbol": "MOG-B", "dataGranularity": "1d",
+                 "exchangeTimezoneName": "America/New_York", "longName": "Moog Inc.",
+                 "shortName": "Moog Inc.", "fullExchangeName": "NYSE",
+                 "instrumentType": "EQUITY", "currency": "USD"},
+        "timestamp": stamps, "indicators": {"quote": [{
+            "close": [344.17999, None], "volume": [200, None],
+        }]},
+    }], "error": None}}).encode()
+    independent = b'''<html><head><title>Moog Inc. (MOG.B) Stock Price History</title></head><body>
+    Past prices are adjusted for stock splits.
+    <table><tr><th>Date</th><th>High</th><th>Low</th><th>Close</th><th>Change</th><th>Volume</th></tr>
+    <tr><td>Dec 29, 2026</td><td>346.49</td><td>340.33</td><td>344.18</td><td>-</td><td>88</td></tr>
+    <tr><td>Dec 28, 2026</td><td>344.18</td><td>344.18</td><td>344.18</td><td>1.64%</td><td>222</td></tr>
+    </table></body></html>'''
+
+    def transport(url, _headers):
+        if "/info?" in url:
+            return info
+        if "/historical?" in url:
+            return history
+        if "stockanalysis.com" in url:
+            return independent
+        if "/chart/MOG.B?" in url:
+            raise HTTPError(url, 404, "missing", {}, None)
+        if "/chart/MOG-B?" in url:
+            return chart
+        raise AssertionError(url)
+
+    provider = NasdaqYahooRegularUniverseProvider(transport=transport)
+    quote, evidence = provider._verify_missing("MOG.B", "Moog Inc. Class B Common Stock", target_day)
+    assert quote["change_pct"] == 0.0 and quote["volume"] == 88
+    assert evidence["disposition"] == "empty_official_history_independent_traded_pair"
+    assert evidence["previous_session_date"] == previous_day.isoformat()
+    assert evidence["official_history_raw_response_sha256"] == hashlib.sha256(history).hexdigest()
+    assert evidence["vendor_symbol_mapping_evidence"]["provider_symbol"] == "MOG-B"
+    changed = independent.replace(
+        b"<td>344.18</td><td>1.64%", b"<td>340.00</td><td>1.64%",
+    )
+    with pytest.raises(MarketDataError, match="independent traded pair disagrees"):
+        NasdaqYahooRegularUniverseProvider(
+            transport=lambda url, headers: changed if "stockanalysis.com" in url else transport(url, headers),
+        )._verify_missing("MOG.B", "Moog Inc. Class B Common Stock", target_day)
+    for bad_page in (
+        independent.replace(b"(MOG.B) Stock", b"(MOG.A) Stock"),
+        independent.replace(b"<td>88</td>", b"<td>0</td>"),
+    ):
+        with pytest.raises(MarketDataError):
+            NasdaqYahooRegularUniverseProvider(
+                transport=lambda url, headers: bad_page if "stockanalysis.com" in url else transport(url, headers),
+            )._verify_missing("MOG.B", "Moog Inc. Class B Common Stock", target_day)
+    with pytest.raises(MarketDataError, match="corporate-action arbitration"):
+        NasdaqYahooRegularUniverseProvider(
+            transport=transport, corporate_action_notices={"MOG.B": "https://www.nasdaqtrader.com/notice"},
+        )._verify_missing("MOG.B", "Moog Inc. Class B Common Stock", target_day)
+
+
 def test_regular_universe_recovers_missing_prior_without_applying_future_split():
     target = date(2026, 11, 25)
     stamp = int(datetime(2026, 11, 25, 21, tzinfo=timezone.utc).timestamp())

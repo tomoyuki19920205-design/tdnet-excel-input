@@ -1216,6 +1216,71 @@ class NasdaqYahooRegularUniverseProvider:
                            "previous_session_date": days[previous_index].isoformat()})
         return parsed, evidence
 
+    def _verify_unchanged_with_independent_dated_pair(
+        self, symbol: str, name: str, target: date, official_close: float,
+        official_data: dict[str, Any], history_url: str, history_raw: bytes,
+        evidence: dict[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Resolve an empty Nasdaq history only with a traded, same-class dated pair.
+
+        The quote's ``unch`` label is never treated as a zero-return or no-trade
+        claim.  The independent pair determines the prior close; the dated
+        Nasdaq 16:00 quote remains the target close.
+        """
+        if symbol in self.corporate_action_notices or symbol in self.corporate_action_evidence:
+            raise MarketDataError(f"regular-universe {symbol}: unchanged history needs corporate-action arbitration")
+        official_name = str(official_data.get("companyName") or "")
+        if not official_name or not name:
+            raise MarketDataError(f"regular-universe {symbol}: issuer identity unavailable")
+        series = YahooChartProvider(
+            transport=self.transport, now=self.now, expected_names={symbol: name},
+        ).fetch(symbol, target - timedelta(days=10), target)
+        prior = max((bar for bar in series.bars if bar.session_date < target),
+                    key=lambda bar: bar.session_date, default=None)
+        target_bars = [bar for bar in series.bars if bar.session_date == target]
+        if prior is None or len(target_bars) > 1:
+            raise MarketDataError(f"regular-universe {symbol}: independent prior session unavailable")
+        pair = self.split_history_provider.fetch_pair(symbol, prior.session_date, target)
+        title = str(pair.get("page_title") or "")
+        title_match = re.match(rf"^(.+?) \({re.escape(symbol)}\) Stock Price History\b", title)
+        normalize = lambda value: re.sub(r"[^a-z0-9]", "", value.casefold())
+        if (title_match is None or not normalize(official_name).startswith(normalize(title_match.group(1)))
+                or not normalize(name).startswith(normalize(title_match.group(1)))):
+            raise MarketDataError(f"regular-universe {symbol}: independent issuer or class identity mismatch")
+        independent_previous = float(pair["previous_split_normalized_close"])
+        independent_target = float(pair["target_regular_close"])
+        independent_volume = pair.get("target_volume")
+        independent_high = pair.get("target_high")
+        independent_low = pair.get("target_low")
+        exact_pair = lambda a, b: abs(a - b) <= max(1e-6, abs(b) * 1e-5)
+        if (not exact_pair(independent_previous, prior.regular_close)
+                or not exact_pair(independent_target, official_close)
+                or not isinstance(independent_volume, (int, float)) or independent_volume <= 0
+                or not isinstance(independent_high, (int, float))
+                or not isinstance(independent_low, (int, float))
+                or not independent_low <= official_close <= independent_high
+                or (target_bars and (target_bars[0].volume is None or target_bars[0].volume <= 0
+                                     or not exact_pair(target_bars[0].regular_close, official_close)))):
+            raise MarketDataError(f"regular-universe {symbol}: independent traded pair disagrees")
+        evidence.update({
+            "disposition": "empty_official_history_independent_traded_pair",
+            "official_history_source_identifier": history_url,
+            "official_history_raw_response_sha256": hashlib.sha256(history_raw).hexdigest(),
+            "independent_dated_pair": pair,
+            "vendor_chart_source_identifier": series.source_identifier,
+            "vendor_chart_raw_response_sha256": series.raw_response_sha256,
+            "vendor_symbol_mapping_evidence": series.symbol_mapping_evidence,
+            "previous_session_date": prior.session_date.isoformat(),
+            "previous_regular_close": independent_previous,
+            "official_target_close": official_close,
+            "comparison_basis": "same_class_dated_traded_pair_and_official_1600_close_no_action",
+        })
+        return ({"symbol": symbol, "name": name, "close": official_close,
+                 "change_pct": (official_close / independent_previous - 1.0) * 100.0,
+                 "volume": independent_volume,
+                 "quote_source_identifier": evidence["official_source_identifier"],
+                 "quote_raw_response_sha256": evidence["official_raw_response_sha256"]}, evidence)
+
     def _verify_missing(self, symbol: str, name: str, target: date) -> tuple[dict[str, Any] | None, dict[str, Any]]:
         url = f"https://api.nasdaq.com/api/quote/{quote(symbol, safe='')}/info?assetclass=stocks"
         raw = self.transport(url, {"User-Agent": "Mozilla/5.0", "Accept": "application/json",
@@ -1316,6 +1381,12 @@ class NasdaqYahooRegularUniverseProvider:
                 history = _raw_json(history_raw, self.name)
                 history_data = history.get("data") or {}
                 rows = (history_data.get("tradesTable") or {}).get("rows")
+                if (history.get("status", {}).get("rCode") == 200
+                        and history_data.get("symbol") is None
+                        and history_data.get("totalRecords") == 0 and rows is None):
+                    return self._verify_unchanged_with_independent_dated_pair(
+                        symbol, name, target, close, data, history_url, history_raw, evidence,
+                    )
                 if (history.get("status", {}).get("rCode") != 200
                         or history_data.get("symbol") != symbol or not isinstance(rows, list)):
                     raise MarketDataError(f"regular-universe {symbol}: unchanged quote history unavailable")
@@ -1943,12 +2014,15 @@ class StockAnalysisHistoricalCloseProvider:
         values: dict[date, float] = {}
         raw_values: dict[date, str] = {}
         target_change_raw: str | None = None
+        target_trade: dict[str, float | None] = {}
         for table in soup.find_all("table"):
             headers = [cell.get_text(" ", strip=True) for cell in table.find_all("th")]
             if "Date" not in headers or "Close" not in headers:
                 continue
             close_index = headers.index("Close")
             change_index = headers.index("Change") if "Change" in headers else None
+            trade_indexes = {field: headers.index(field) for field in ("High", "Low", "Volume")
+                             if field in headers}
             for row in table.find_all("tr"):
                 cells = row.find_all("td")
                 if len(cells) <= close_index:
@@ -1966,6 +2040,12 @@ class StockAnalysisHistoricalCloseProvider:
                     raw_values[day] = raw_close
                     if day == target_session and change_index is not None and len(cells) > change_index:
                         target_change_raw = cells[change_index].get_text(" ", strip=True)
+                    if day == target_session:
+                        for field, index in trade_indexes.items():
+                            if len(cells) > index:
+                                target_trade[field.lower()] = parse_market_numeric_token(
+                                    cells[index].get_text(" ", strip=True), f"dated {field.lower()}",
+                                )
         if set(values) != {previous_session, target_session}:
             raise MarketDataError(f"StockAnalysis {symbol}: required historical sessions missing")
         decimal_places = {}
@@ -1989,6 +2069,10 @@ class StockAnalysisHistoricalCloseProvider:
             "previous_display_decimal_places": decimal_places[previous_session],
             "target_display_decimal_places": decimal_places[target_session],
             "reported_change_raw": target_change_raw,
+            "target_high": target_trade.get("high"),
+            "target_low": target_trade.get("low"),
+            "target_volume": target_trade.get("volume"),
+            "page_title": soup.title.get_text(" ", strip=True) if soup.title else None,
             "price_basis": "regular_close_normalized_for_split",
         }
 
